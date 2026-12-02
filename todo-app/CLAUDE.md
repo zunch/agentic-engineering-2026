@@ -28,6 +28,7 @@ Create a missing document and its entry here from `project-document-templates.md
 - **Product** – `docs/PRODUCT.md`: vision, personas, principles, non-goals, Proportionality facts. Read before proposing a feature, a design, or new machinery, or triaging an issue or feature request: its stage and scale size what gets built.
 - **Architecture** – `docs/ARCHITECTURE.md`. Read before changing a component, a boundary, an integration, or data flow.
 - **Decisions** – `docs/decisions-discovered.md`: implicit decisions reverse-engineered from the code (discovered, not yet validated). Read before proposing or changing a design or architecture choice; settled decisions are not relitigated without new evidence.
+- **ADRs** – `docs/adrs/`: Architecture Decision Records, registered in `Decisions`. Read the ADR a `Decisions` row points to before changing what it scopes.
 - **Discovered Requirements** – `docs/requirements-discovered.md`: current behavior reverse-engineered from the code, with evidence. Read before changing existing behavior, to know what it does today.
 - **Key Dev Commands** – `docs/KEY_DEVELOPMENT_COMMANDS.md`. Read before running verification; update when a command changes.
 - **Ubiquitous Language** – `docs/UBIQUITOUS_LANGUAGE.md`: canonical terms and the synonyms to avoid. Read before naming, renaming, or describing domain concepts; add a row when a term settles.

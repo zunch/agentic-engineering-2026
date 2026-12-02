@@ -27,9 +27,9 @@
 
 ### Key Constraints, Assumptions & Dependencies
 - *Constraint:* prototype stage with a handful of Users: one SQLite file, one process, and no external services, so no email can be sent (`docs/PRODUCT.md` § Proportionality).
-- *Constraint:* there are no migrations. A schema change means deleting `todo.db` (CLAUDE.md "Do Not / Never").
+- *Constraint:* there are no migrations. Adding the Share table needs no reset (`create_all` adds missing tables); a later change to its columns means deleting `todo.db` (ADR-001).
 - *Constraint:* email matching stays exact and case-sensitive, as in Log In (RULE-D06, GAP-D07).
-- *Open:* how a Share is stored and checked is decided in `decide`, not here.
+- *Open:* how a Share is stored and checked is decided in `decide`, not here. Settled by `docs/adrs/ADR-001-share-storage-list-shares-table.md` and `docs/adrs/ADR-002-list-access-helpers.md`.
 
 
 ## Problem Definition
@@ -183,7 +183,7 @@ An Owner shares a List by exact email; the Recipient sees it, current on each pa
 ### Data Requirements
 - A Share links one List to one Recipient User. There is at most one Share per (List, User) pair, the Owner never has a Share for their own List, and each Share records when it was created.
 - Deleting a List, or a User on either side, removes its Shares.
-- How Shares are stored and how access checks use them is open for `decide`. The schema change requires deleting `todo.db`.
+- How Shares are stored and how access checks use them is open for `decide`. Adding the table needs no `todo.db` reset. Settled by `docs/adrs/ADR-001-share-storage-list-shares-table.md` and `docs/adrs/ADR-002-list-access-helpers.md`.
 
 
 ## Non-Functional Requirements
@@ -211,7 +211,7 @@ An Owner shares a List by exact email; the Recipient sees it, current on each pa
 
 ### Constraints
 - Prototype stage with a handful of Users; one SQLite file and one process; no external services (`docs/PRODUCT.md` § Proportionality).
-- There are no migrations: adding the Share data means deleting `todo.db` (CLAUDE.md "Do Not / Never").
+- There are no migrations: adding the Share table needs no reset, but a later change to its columns means deleting `todo.db` (ADR-001).
 - Every endpoint returns HTML fragments; validation errors use the error partial with status 200 (RULE-D20).
 - Email matching is exact and case-sensitive, consistent with Log In (RULE-D06).
 
@@ -224,14 +224,14 @@ An Owner shares a List by exact email; the Recipient sees it, current on each pa
 
 | Dependency | Why It Matters |
 |------------|----------------|
-| `andthen:decide` on the access model | How a Share is stored and checked shapes every List and Task route |
+| `andthen:decide` on the access model | How a Share is stored and checked shapes every List and Task route. Settled by `docs/adrs/ADR-001-share-storage-list-shares-table.md`, `docs/adrs/ADR-002-list-access-helpers.md` and `docs/adrs/ADR-003-refusals-answer-404.md` |
 | `docs/PRODUCT.md` reflects the reversal (Non-Goal removed; Vision, Value Proposition, Principle, persona, Roadmap and Decisions Log updated 2026-12-02) | `plan` and `decide` read it and would otherwise flag a contradiction |
 
 
 ## Open Questions
 
-- How is a Share stored and enforced: a join table checked in each route, or a shared access helper that every route uses? (for `decide`)
-- What status does a refused Recipient change get: the 404 used for foreign Lists, or the 403 used for foreign Tasks (GAP-D08)? (for `decide` or `plan`)
+- How is a Share stored and enforced: a join table checked in each route, or a shared access helper that every route uses? (for `decide`) Settled by `docs/adrs/ADR-001-share-storage-list-shares-table.md` and `docs/adrs/ADR-002-list-access-helpers.md`.
+- What status does a refused Recipient change get: the 404 used for foreign Lists, or the 403 used for foreign Tasks (GAP-D08)? (for `decide` or `plan`) Settled by `docs/adrs/ADR-003-refusals-answer-404.md`.
 
 
 ## Decisions Log
