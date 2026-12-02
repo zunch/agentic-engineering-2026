@@ -77,6 +77,59 @@ Tests run in two tiers (`fast`, `full`) plus a run-one-test row, declared in the
 ---
 
 
+## Conventions
+
+Observed in `src/app/**` and `tests/**`; where two patterns conflict, the one to follow is named.
+
+### File organization
+- **Layout**: ORM models, engine and `get_db` live together in `database.py`; Pydantic schemas in `models/<domain>.py`; dependencies (sessions, cookies, `get_current_user_id`) in `core/deps.py`; template helpers in `utils.py`; one `APIRouter` per domain in `routes/`, registered in `main.py`. Packages have empty `__init__.py` and no `__all__`.
+- **Routers**: data endpoints use `prefix="/api/<plural>"` (`/api/lists`, `/api/todos`); auth uses `/auth`; full pages live un-prefixed in `routes/pages.py`. Declare static paths (`/search`, `/reorder`) beside `/{id}` routes; `/search` is declared before `/{todo_id}` (`routes/todos.py`).
+- **Templates**: full pages (`app.html`, `login.html`, `register.html`) extend `base.html`; every HTMX fragment goes in `templates/partials/`. A fragment that also updates another region gets an `_oob` suffix and carries `hx-swap-oob="true"` elements (`todo_item_with_oob.html`, `todo_deleted_oob.html`); compose by `{% include %}`, not macros.
+- **Jinja environment**: each route module builds its own `Jinja2Templates(directory="src/app/templates")` and registers the `utils` helpers (`is_overdue`, `is_due_today`, `format_date`, `format_date_input`) as globals. A new module whose templates render todos must register them too: `auth.py` and `main.py` do not.
+- **Static assets**: one `static/js/app.js` (plain global functions, no modules) and one `static/css/styles.css` divided by `/* ==== SECTION ==== */` banners, themed through `--color-*` custom properties overridden under `.sl-theme-dark`. CDN versions are pinned only in `base.html`.
+
+### Naming
+- **Python**: route handlers are `verb_noun` (`create_todo`, `get_list`, `reorder_lists`); page handlers end in `_page`; module-private helpers start with `_` (`_verify_list_access`). Pydantic schemas are `<Entity>Create` / `<Entity>Update` / `<Action>Request`; validators are named for the rule (`title_not_empty`).
+- **Variables**: a fetched `TodoList` is `list_obj` in Python (avoids shadowing `list`) but `list` in template context; the template `todo_list_content.html` accepts either `list` or `active_list`.
+- **Database**: tables are plural snake_case; primary keys are `String(36)` UUIDs from `generate_uuid`; ordering uses an `Integer position` column plus a composite `ix_<table>_<parent>_position` index; timestamps use `utc_now`.
+- **DOM ids**: `todo-{id}`, `list-{id}`, `list-{id}-count`; region targets are `#main-content`, `#sidebar-lists`, `#todos-list`, `#list-content`. Entity fields reach JS via `data-<entity>-<field>` attributes. CSS classes are kebab-case (`todo-item`, `list-header-actions`) with state classes `active`, `completed`, `overdue`, `due-today`, `priority-<level>`.
+
+### Request handling and errors
+- **Signatures**: parameters go `request`, path ids, `user_id: Annotated[str, Depends(get_current_user_id)]`, `Form()` fields, then `db: Session = Depends(get_db)` last; declare `response_class=HTMLResponse` on every route that renders a template.
+- **Ownership**: scope every query by the session user, through `TodoList.user_id`; todos are checked via their list (`_verify_list_access` in `routes/todos.py`).
+- **Validation failures**: return `partials/error.html` with an `error` message and status 200, because HTMX swaps only 2xx responses into the form's error target; tests assert this (`test_create_list_empty_name`).
+- **Not found / forbidden**: return `partials/error.html` with 404 or 403; delete and reorder endpoints return a bare `Response(status_code=404|403)`. Another user's list answers 404 (query filters by owner); another user's todo answers 403 (`routes/todos.py`).
+- **Auth failures**: raise via `get_current_user_id` (`HTTPException(401)`); the 401 handler in `main.py` turns it into a 302 to `/login?next=` or, for HTMX requests, `HX-Redirect`. Do not catch 401 in routes.
+- **Navigation after a mutation**: set the `HX-Redirect` header (login, register, logout, create list, delete list) rather than returning a redirect status.
+- **DB errors**: not caught in routes; the global `SQLAlchemyError` handler in `main.py` renders `partials/error.html` with 500. Client-side, `htmx:responseError` in `app.js` shows a generic toast.
+- **Logging**: none. No `logging` module or `print` in `src/`; the only diagnostic is `console.error` in `app.js`. Add none without a named need.
+
+### Testing
+- **Layout**: one `tests/test_<module-or-area>.py` per router plus `test_models.py`, `test_utils.py` and `test_integration.py` (multi-step user journeys); tests are grouped in `Test<Area>` classes, named `test_<action>_<condition>`, each with a one-line docstring.
+- **Fixtures** (`tests/conftest.py`): `db_session` (fresh in-memory SQLite with `StaticPool` per test), `client` (overrides `get_db`, clears the in-memory `sessions` dict before and after), `authenticated_client` (sets a `session_id` cookie from `create_session`), and data fixtures `test_user`, `test_list`, `test_todo`. Build extra data inline with `db_session` (see `TestTodoAccess`); log in a second user by `create_session` + `client.cookies.set`.
+- **Assertions**: assert the status, a byte substring of the rendered HTML (`b"..." in response.content`) or a header (`HX-Redirect`, `location`), and then the database state through `db_session`. Pass `follow_redirects=False` to assert a redirect.
+- **Pure helpers**: test with `SimpleNamespace` stand-ins and module-level `_helper` builders (`tests/test_utils.py`), not ORM rows.
+
+### Code style
+- **Formatting**: no formatter or linter configured. Code follows Black-like style: 4-space indents, double quotes, trailing commas in multi-line calls, lines under 100 characters, multi-line SQLAlchemy queries wrapped in parentheses with one method per line.
+- **Imports**: stdlib, third-party, then first-party groups separated by a blank line; first-party imports are absolute (`from app.database import ...`), never relative.
+- **Docstrings and types**: every module and function has a one-line docstring; helpers carry parameter and return annotations, route handlers omit the return type. Shared rules in Pydantic validators use `@field_validator` + `@classmethod`.
+
+### Inconsistencies (follow the first-named pattern in new code)
+- **Optional types**: `X | None` (`utils.py`, `Form()` params, `_verify_list_access`) vs `Optional[X]` (`core/deps.py`, `models/`, `pages.py`). `X | None` is the newer style, used in the most recently tested module (`test_utils.py` covers `utils.py`).
+- **Dependency syntax**: `Annotated[..., Depends(...)]` (user id, form fields) vs `db: Session = Depends(get_db)` (every route). Both are on every route; the `Annotated` form is the current FastAPI recommendation, the `db` default is the uniform in-repo pattern: keep `db` as is until a change migrates all routes.
+- **Request validation**: inline checks in routes (`if not title.strip()`, `len(title) > 200`), which the route tests cover, vs Pydantic schemas in `models/`, which only `test_models.py` imports: no route uses them, so their rules can drift from the routes'.
+- **Auth in page routes**: `routes/pages.py` reads the `session_id` cookie and calls `get_session` itself, returning a `RedirectResponse`; API routes use the `get_current_user_id` dependency and the 401 handler. The dependency is the better-tested path (`test_api_requires_auth`).
+- **Ownership check**: `routes/todos.py` uses the `_verify_list_access` helper; `routes/todo_lists.py` repeats the owner-filtered query inline five times.
+- **HTMX detection**: `core/deps.py` defines `is_htmx_request` (imported but unused in `auth.py`), while `main.py` re-reads the `HX-Request` header inline.
+- **Imports inside functions**: `main.py`'s 401 handler and `conftest.py` fixtures import inside the function body; everywhere else imports sit at module top. Keep imports at the top.
+- **Opening edit/delete dialogs**: templates pass escaped values through inline `onclick="openEdit...('{{ x | e }}')"`, and `app.js` also attaches click listeners that read `data-*` attributes, so both fire. The `data-*` listener path is the one `app.js` labels XSS-safe; the inline handler interpolates values into a JS string.
+- **Error status codes**: route-level 404/403 render the error partial, but delete/reorder return an empty body, so the client gets only the generic toast.
+
+
+---
+
+
 # Critical Rules and Guardrails
 
 These rules override harness defaults and habits where they conflict.

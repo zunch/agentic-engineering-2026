@@ -14,18 +14,18 @@ One deployable unit: the FastAPI app object `app.main:app`.
 
 | Component | Responsibility | Key Files/Dirs |
 |-----------|---------------|----------------|
-| App entry and wiring | Creates the FastAPI app; lifespan runs `init_db()` and `seed_demo_data()` (demo user plus two lists); mounts `/static`; includes the four routers; handles `SQLAlchemyError` (renders `partials/error.html`, 500) and 401 (HTMX: `HX-Redirect` to `/login?next=...`; otherwise 302) | `src/app/main.py` |
-| Persistence | Engine for `sqlite:///./todo.db` with `NullPool`; `SessionLocal`; ORM models `User`, `TodoList`, `Todo` (UUID string keys, `position` columns, composite indexes on owner + position, ORM `cascade="all, delete-orphan"`); `init_db()` via `create_all`; `get_db()` session dependency | `src/app/database.py` |
-| Auth and request deps | In-memory `sessions` dict (UUID session id, 1 hour expiry); `get_current_user_id` (raises 401) and `get_optional_user_id` cookie dependencies; `session_id` cookie set httponly, `samesite=lax`, `max_age=3600`; `is_htmx_request` | `src/app/core/deps.py` |
-| Page routes | `GET /` redirects by session; `GET /login`, `GET /register`; `GET /app` redirects to the first list or renders the empty state; `GET /app/lists/{list_id}` renders the full app page | `src/app/routes/pages.py` |
-| Auth routes | `POST /auth/login` (plain-text password compare, `next` checked by `is_safe_redirect`), `POST /auth/register` (auto-login), `POST /auth/logout`; responses carry `HX-Redirect` | `src/app/routes/auth.py` |
-| List routes | `/api/lists`: `GET` (sidebar fragment), `POST` (create, appends at max position + 1), `GET/PUT/DELETE /{list_id}`, `POST /reorder` (takes ordered `list_id` form values; reads the active list from the `Referer` header) | `src/app/routes/todo_lists.py` |
-| Todo routes | `/api/todos`: `GET /search` (`ilike` on title within a list), `POST` (quick add, title only), `GET/PUT/DELETE /{todo_id}`, `PATCH /{todo_id}/toggle`, `POST /{todo_id}/reorder` (shifts positions between old and new index); `_verify_list_access` enforces ownership through the parent list (403 on mismatch) | `src/app/routes/todos.py` |
-| Template helpers | `is_overdue`, `is_due_today` (calendar-day comparison), `format_date`, `format_date_input`; each router registers them as Jinja globals | `src/app/utils.py` |
+| App entry and wiring | Creates the FastAPI app; lifespan runs `init_db()` and `seed_demo_data()` (`demo@example.com` / `demo123`, lists "Work Tasks" with 3 todos and "Personal" with 2, skipped if the user exists); mounts `/static`; includes the four routers; handles `SQLAlchemyError` (renders `partials/error.html`, 500) and 401 (HTMX: 401 with `HX-Redirect` to `/login?next=...`; otherwise 302). Holds its own `Jinja2Templates` instance, without the helper globals | `src/app/main.py` |
+| Persistence | Engine for `sqlite:///./todo.db` with `NullPool` and `check_same_thread=False`; `SessionLocal`; ORM models `User`, `TodoList`, `Todo` (UUID string keys, `position` columns, composite indexes `ix_todo_lists_user_position` and `ix_todos_list_position`, ORM `cascade="all, delete-orphan"`); `init_db()` via `create_all`; `get_db()` session dependency | `src/app/database.py` |
+| Auth and request deps | In-memory `sessions` dict (UUID session id, 1 hour expiry, expired entries dropped on read); `get_current_user_id` (raises 401) and `get_optional_user_id` cookie dependencies; `session_id` cookie set httponly, `samesite=lax`, `max_age=3600`; `is_htmx_request` (imported by `routes/auth.py`, called nowhere) | `src/app/core/deps.py` |
+| Page routes | `GET /` redirects by session; `GET /login`, `GET /register` (redirect to `/app` when logged in); `GET /app` redirects to the first list or renders the empty state; `GET /app/lists/{list_id}` renders the full app page (unknown or foreign list: 302 to `/app`). Reads the cookie through `get_session` directly rather than the 401-raising dependency, so its redirects carry `next` | `src/app/routes/pages.py` |
+| Auth routes | `POST /auth/login` (email checked with `EmailStr`, plain-text password compare, `next` checked by `is_safe_redirect`), `POST /auth/register` (email format, password >= 6 chars, confirmation match, unique email; auto-login), `POST /auth/logout` (deletes the cookie's session); responses carry `HX-Redirect` | `src/app/routes/auth.py` |
+| List routes | `/api/lists`: `GET` (sidebar fragment), `POST` (create at max position + 1; returns `todo_list_item.html` plus `HX-Redirect` to the new list), `GET /{list_id}` (`todo_list_content.html`), `PUT /{list_id}` (returns `todo_list_item.html`), `DELETE /{list_id}` (`HX-Redirect: /app`), `POST /reorder` (takes ordered `list_id` form values; reads the active list from the `Referer` header, a lookup not filtered by `user_id`). Name validated inline: non-blank, <= 100 chars | `src/app/routes/todo_lists.py` |
+| Todo routes | `/api/todos`: `GET /search` (`ilike` on title within a list), `POST` (quick add, title only, priority `low`, title <= 200 chars), `GET/PUT/DELETE /{todo_id}`, `PATCH /{todo_id}/toggle`, `POST /{todo_id}/reorder` (form `position`; shifts positions between old and new index; empty 200). `_verify_list_access` enforces ownership through the parent list (404 for a missing todo, 403 on mismatch); `_get_list_todo_count` feeds the OOB count | `src/app/routes/todos.py` |
+| Template helpers | `is_overdue`, `is_due_today` (calendar-day comparison via `_as_date`), `format_date` (`%b %d, %Y`), `format_date_input` (`%Y-%m-%d`); the pages, lists and todos routers each register them as Jinja globals on their own `Jinja2Templates` instance | `src/app/utils.py` |
 | Pydantic models | `LoginRequest`, `RegisterRequest`, `TodoCreate/Update`, `TodoListCreate/Update` with field validators. No route imports them: routes take `Form()` fields and validate inline. Only `tests/test_models.py` uses them | `src/app/models/` |
-| Templates | `base.html` (CDN assets), full pages `login.html`, `register.html`, `app.html` (sidebar, main area, Shoelace dialogs); fragments in `partials/` returned by API routes, including out-of-band count updates (`todo_item_with_oob.html`, `todo_deleted_oob.html`) | `src/app/templates/` |
-| Client script | Theme toggle persisted in `localStorage`; SortableJS setup for sidebar lists (triggers HTMX `end` on the form) and todos (`htmx.ajax` POST to `/reorder`); edit and delete dialogs fed from `data-*` attributes; re-binds handlers on `htmx:afterSwap`; error toast on `htmx:responseError`; adds no-cache headers on `htmx:configRequest` | `src/app/static/js/app.js` |
-| Styles | App styling layered over the Shoelace themes | `src/app/static/css/styles.css` |
+| Templates | `base.html` (CDN assets), full pages `login.html`, `register.html`, `app.html` (sidebar, main area, Shoelace dialogs for create list, edit list, edit todo, confirm delete); fragments in `partials/` returned by API routes (`sidebar_lists`, `todo_list_item`, `todo_list_content`, `todos_list`, `todo_item`, `error`), including out-of-band count updates (`todo_item_with_oob.html`, `todo_deleted_oob.html`) | `src/app/templates/` |
+| Client script | Theme toggle persisted in `localStorage`; SortableJS setup for sidebar lists (triggers HTMX `end` on the form) and todos (`htmx.ajax` POST to `/api/todos/{id}/reorder`); edit and delete dialogs fed from `data-*` attributes, delete sent with `htmx.ajax('DELETE', ...)`; re-binds handlers on `htmx:afterSwap` and marks the active sidebar item from the URL; `sl-alert` error toast on `htmx:responseError`; adds no-cache request headers on `htmx:configRequest` | `src/app/static/js/app.js` |
+| Styles | CSS custom properties (colors, radius, sidebar width 280px, header height 56px) and app styling layered over the Shoelace themes | `src/app/static/css/styles.css` |
 
 ## Data Flow
 <!-- Describe how data moves through the system. A simple numbered list or diagram reference. -->
@@ -37,18 +37,21 @@ One deployable unit: the FastAPI app object `app.main:app`.
 5. Side effects on other regions: create, toggle and delete of a todo return an `hx-swap-oob` span that updates the sidebar's incomplete count `#list-{id}-count` (`src/app/templates/partials/todo_item_with_oob.html`, `todo_deleted_oob.html`).
 6. Reordering: SortableJS drag events either submit the sidebar form (`hx-trigger="end"` on `#sidebar-lists`) or call `htmx.ajax` with the new index; the server rewrites `position` values (`src/app/static/js/app.js`, `src/app/routes/todo_lists.py`, `src/app/routes/todos.py`).
 7. Unauthenticated API call: `get_current_user_id` raises 401; the handler in `main.py` answers HTMX requests with `HX-Redirect` to `/login?next=...` (API paths fall back to `next=/app`).
+8. (new) List creation: the dialog form posts to `/api/lists` with `hx-swap="beforeend"` on `#sidebar-lists`, but the response's `HX-Redirect` makes HTMX navigate to `/app/lists/{new_id}`, so the page reloads instead of appending the fragment (`src/app/routes/todo_lists.py`, `src/app/templates/app.html`).
+9. (new) List selection: a sidebar item does `hx-get="/api/lists/{id}"` into `#main-content` with `hx-push-url="/app/lists/{id}"`; reloading that URL hits the full-page route (`src/app/templates/partials/todo_list_item.html`, `src/app/routes/pages.py`).
 
 ## Integration Points
 <!-- External services, APIs, databases the system depends on. -->
 
 | Service | Purpose | Config Location |
 |---------|---------|-----------------|
-| SQLite file `todo.db` | All persistent data; created on startup, path relative to the working directory; git-ignored (`*.db`) | `src/app/database.py` (`DATABASE_URL`), `.gitignore` |
-| In-process session store | Login sessions; a Python dict, lost on restart | `src/app/core/deps.py` (`sessions`) |
-| Shoelace via jsDelivr CDN | Web Components, light and dark theme CSS, icon base path | `src/app/templates/base.html` |
+| SQLite file `todo.db` | All persistent data; created and seeded on startup, path relative to the working directory; git-ignored (`*.db`) | `src/app/database.py` (`DATABASE_URL`), `.gitignore` |
+| In-process session store | Login sessions; a Python dict, lost on restart, not shared across processes | `src/app/core/deps.py` (`sessions`) |
+| Shoelace via jsDelivr CDN | Web Components (autoloader), light and dark theme CSS, icon base path | `src/app/templates/base.html` |
 | HTMX via unpkg CDN | Declarative AJAX and fragment swaps | `src/app/templates/base.html` |
 | SortableJS via jsDelivr CDN | Drag-and-drop reordering of lists and todos | `src/app/templates/base.html` |
 | Browser `localStorage` | Persists the theme choice (`theme` key) | `src/app/static/js/app.js` |
+| Uvicorn via `uv` | Serves `app.main:app` with `--reload --host 0.0.0.0` after `uv sync` | `run.sh` |
 
 ## Key Constraints
 <!-- Architectural decisions or constraints that shape the system. Reference ADRs if available. -->
@@ -60,24 +63,27 @@ One deployable unit: the FastAPI app object `app.main:app`.
 - Cascading deletes rely on the ORM relationship cascade; no code enables SQLite's `PRAGMA foreign_keys`, so the `ondelete="CASCADE"` clauses are not enforced by the database itself.
 - Ownership is enforced per route by filtering on `TodoList.user_id`; todos are authorized through their parent list (`_verify_list_access`).
 - Front-end libraries come from public CDNs at pinned versions in `base.html`; the UI does not work offline.
+- (new) Validation failures (blank or too-long list name or todo title, bad email, short password, duplicate email) render `partials/error.html` with HTTP 200, so HTMX swaps them into the request's target; only 4xx/5xx responses fire the `htmx:responseError` toast in `app.js`.
+- (new) Five modules build their own `Jinja2Templates` instance (`main.py` and the four routers); pages, lists and todos each register the same four helper globals, so a new template helper must be registered in each.
+- (new) No route deletes a user; the `User` -> `TodoList` cascade is exercised only through the ORM in `tests/test_integration.py`.
 
 ## Testing
 
-- **Framework:** pytest with FastAPI's `TestClient` (httpx). Both are runtime dependencies in `pyproject.toml` by design ("workshop simplicity"). `[tool.pytest.ini_options]` sets `pythonpath = ["src"]` and `testpaths = ["tests"]`. Run with `uv run pytest` (`README.md`).
-- **Layout:** flat `tests/` package, one file per area, test classes grouping related cases.
+- **Framework:** pytest with FastAPI's `TestClient` (httpx). Both are runtime dependencies in `pyproject.toml` by design ("workshop simplicity"). `[tool.pytest.ini_options]` sets `pythonpath = ["src"]` and `testpaths = ["tests"]`. Commands: the `Key Dev Commands` document (`docs/KEY_DEVELOPMENT_COMMANDS.md`).
+- **Layout:** flat `tests/` package, one file per area, test classes grouping related cases; 63 tests.
 
   | File | Covers | Tests |
   |------|--------|-------|
-  | `tests/test_auth.py` | Register, login, logout, `next` redirect, open-redirect guard, protected pages and API 401 | 13 |
-  | `tests/test_todo_lists.py` | List CRUD, empty-name error, cascade to todos, reorder | 8 |
-  | `tests/test_todos.py` | Todo CRUD, toggle, OOB count on delete, reorder up and down, search (case-insensitive, empty query), cross-user access | 13 |
-  | `tests/test_integration.py` | Multi-step user journeys (register to verify after re-login), cascades, `next` on protected routes, count updates, search | 6 |
+  | `tests/test_auth.py` | Register (success, duplicate, mismatch, short password), login (success, wrong password, unknown user), `next` redirect, open-redirect guard, logout, protected page 302 and API 401 | 13 |
+  | `tests/test_todo_lists.py` | List create, empty-name error, get, not found, update, delete, cascade to todos, reorder | 8 |
+  | `tests/test_todos.py` | Todo create, empty title, update, toggle, delete, OOB count on delete, reorder up and down, search (match, case-insensitive, empty query), cross-user read and modify | 13 |
+  | `tests/test_integration.py` | Journey (register, create list, add todo, logout, login, verify), list and user cascades, `next` on protected routes, count update on completion, search filtering | 6 |
   | `tests/test_models.py` | Pydantic validators in `src/app/models/` | 19 |
   | `tests/test_utils.py` | `is_overdue` and `is_due_today` calendar-day semantics | 4 |
 
 - **Fixtures (`tests/conftest.py`):** `db_session` (fresh in-memory SQLite with `StaticPool`, tables created and dropped per test); `client` (overrides `get_db` with `db_session`, clears the `sessions` dict before and after); `test_user`; `authenticated_client` (creates a session directly and sets the `session_id` cookie); `test_list`; `test_todo`.
 - **Helpers:** `tests/test_utils.py` builds todos as `SimpleNamespace` objects (`_todo`, `_midnight`) instead of ORM rows.
-- **Patterns:** route tests assert on status codes, `HX-Redirect` headers, rendered HTML substrings, and database state read back through `db_session`.
-- **Integration and E2E:** "integration" means multi-request journeys through `TestClient`; there is no browser or E2E suite, so HTMX swaps, SortableJS and `app.js` are untested.
-- **Coverage:** no coverage tool or threshold is configured.
+- **Patterns:** route tests assert on status codes, `HX-Redirect` and `location` headers, rendered HTML substrings, and database state read back through `db_session`.
+- **Integration and E2E:** "integration" means multi-request journeys through `TestClient`; there is no browser or E2E suite, so HTMX swaps (OOB included), SortableJS and `app.js` are untested.
+- **Coverage:** no coverage tool or threshold is configured. No test calls `GET /`, `GET /login` or `GET /register`. Untested paths: the `SQLAlchemyError` 500 handler, session expiry, the routes' list name and todo title length limits (tested only on the unused Pydantic models), the `Referer`-based active list in `POST /api/lists/reorder`, seed data, `format_date` and `format_date_input`.
 - **Gotcha:** `TestClient(app)` runs the lifespan, and `init_db()` and `seed_demo_data()` use the module-level engine, not the override. Tests therefore create and seed `./todo.db` in the working directory even though requests use the in-memory database.

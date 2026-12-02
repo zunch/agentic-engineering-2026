@@ -18,7 +18,6 @@ None found: there is no `docs/adrs/` directory and no ADR-shaped file in the tre
 | Prior Decision | Superseded By | Notes |
 |----------------|---------------|-------|
 | Reorder lists and todos with up/down buttons (`README.md` Features) | Drag-and-drop reordering with SortableJS (`src/app/static/js/app.js`, `POST /api/lists/reorder`, `POST /api/todos/{id}/reorder`) | No up/down controls exist in the templates; the README line is stale or the requirement changed. Inferred, Medium confidence |
-| Validate request input through Pydantic models (`src/app/models/auth.py`, `todo.py`, `todo_list.py`) | Inline validation of `Form()` fields in each route (`src/app/routes/*.py`) | No route imports the models; only `tests/test_models.py` does, and the rules differ (e.g. list color pattern). Could also be unfinished work rather than a reversal. Inferred, Low confidence |
 
 ## Still Current
 
@@ -33,7 +32,10 @@ None found: there is no `docs/adrs/` directory and no ADR-shaped file in the tre
 - **Authentication – own email and password, plain text**: Credentials stored and compared in plain text, deliberately, as an educational simplification. Evidence: `src/app/database.py` (comment "Plain text - educational only!"), `src/app/routes/auth.py`, `README.md` (Educational Notice)
 - **Sessions – in-memory dict with a cookie**: UUID4 session ids in a module-level dict, 1-hour fixed expiry, `httponly` `samesite=lax` cookie; lost on restart, single process only. Evidence: `src/app/core/deps.py`
 - **Authorization – per-user ownership checked in every route**: Lists filtered by `TodoList.user_id`; todos authorized through their parent list (`_verify_list_access`). No roles, no sharing. Evidence: `src/app/routes/todo_lists.py`, `src/app/routes/todos.py`
-- **Module boundaries**: `src/` layout with package `app`; one router per resource (`auth`, `pages`, `todo_lists`, `todos`) with URL split pages at `/` and `/app/...`, fragments under `/api/...`, auth posts under `/auth/...`; all ORM models and DB wiring in one file `database.py`; auth dependencies in `core/deps.py`; template helpers in `utils.py`. Evidence: `src/app/`, `src/app/main.py` (`include_router`), `CLAUDE.md` (Conventions)
+- **Module boundaries**: `src/` layout with package `app`; one router per resource (`auth`, `pages`, `todo_lists`, `todos`) with URL split pages at `/` and `/app/...`, fragments under `/api/...`, auth posts under `/auth/...`; all ORM models and DB wiring in one file `database.py`; auth dependencies in `core/deps.py`; template helpers in `utils.py`; each router module builds its own `Jinja2Templates(directory="src/app/templates")` and registers the same four date globals (`pages`, `todo_lists`, `todos`; `auth` and `main` register none). Evidence: `src/app/`, `src/app/main.py` (`include_router`), `src/app/routes/*.py`, `README.md` (Project Structure)
+- **Validation in the route, not a schema layer**: Each handler takes `Form()` fields and checks them inline (trim, length, allowed values), returning the error fragment; the Pydantic models in `src/app/models/` are not imported by any route. Evidence: `src/app/routes/*.py`, `src/app/models/*.py` (imported only by `tests/test_models.py`)
+- **Dates as server-local calendar days**: Due dates are stored as naive midnight datetimes and compared with `date.today()` on the server; there is no per-user time zone. Evidence: `src/app/utils.py` (`_as_date`, `is_overdue`, `is_due_today`), `src/app/routes/todos.py` (`strptime(..., "%Y-%m-%d")`)
+- **Static assets served by the app**: `/static` is mounted from `src/app/static` (one CSS file, one JS file); no CDN or reverse proxy for own assets. Evidence: `src/app/main.py` (`app.mount("/static", StaticFiles(...))`), `src/app/templates/base.html`
 - **Error convention for HTMX**: Validation errors return an `sl-alert` fragment with status `200` so HTMX swaps it in; `401` becomes a login redirect (`HX-Redirect` or `302`); `SQLAlchemyError` becomes a `500` fragment. Evidence: `src/app/main.py`, `src/app/templates/partials/error.html`, `tests/test_auth.py`
 - **Environment and packaging tooling**: uv manages dependencies and the lockfile; hatchling builds the wheel from `src/app`. Evidence: `pyproject.toml`, `uv.lock`, `run.sh`
 - **Test tooling**: pytest with FastAPI `TestClient`, a fresh in-memory SQLite per test via a `get_db` override; pytest and httpx are runtime dependencies on purpose "for workshop simplicity". No browser or E2E tests. Evidence: `pyproject.toml` (NOTE comment), `tests/conftest.py`
@@ -43,4 +45,4 @@ None found: there is no `docs/adrs/` directory and no ADR-shaped file in the tre
 
 ## Pending
 
-- None found in the code.
+- **Role of the Pydantic models**: `src/app/models/` defines `LoginRequest`, `RegisterRequest`, `TodoCreate/Update`, `TodoListCreate/Update` with rules that differ from the inline route checks (color pattern `^#[0-9a-fA-F]{6}$`, `is_completed` and `position` on updates). Whether they replace the inline checks, or get deleted, is undecided. Evidence: `src/app/models/*.py`, `tests/test_models.py`, `src/app/routes/*.py`; see GAP-D05 in `docs/requirements-discovered.md`
