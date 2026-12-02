@@ -35,7 +35,7 @@ Component: numbered white cards (01, 02, …), each with title, text and the com
    Command: `/plugin marketplace update andthen`
 4. **Update the plugin** – only if already installed, not from a tag. Updates AndThen from the marketplace. Restart Claude Code afterwards.
    Command: `/plugin update andthen@andthen`
-5. **Add the AndThen marketplace** – unless you just updated. Tells Claude Code where to find AndThen. It follows the latest release. The course is based on AndThen 1.0.0 and rechecked against 1.1.0, so a later release may differ in details.
+5. **Add the AndThen marketplace** – unless you just updated. Tells Claude Code where to find AndThen. It follows the latest release. The course runs AndThen 1.4.1 or later; a release after that may differ from the lab texts in details.
    Command: `/plugin marketplace add IT-HUSET/andthen`
 6. **Install the plugin** – unless you just updated. Installs the plugin from the marketplace you just added. The name reads plugin@marketplace:
    Component: annotated name, `andthen` labelled "plugin", `@`, `andthen` labelled "marketplace".
@@ -75,21 +75,23 @@ Component: lavender card with a top stripe.
 
 Studio is a visual companion to AndThen. It shows the files AndThen writes as boards you can look through, so specs, plans and decisions are easier to review together. It is one binary that runs on your machine only.
 
-Note (with a lock icon): The repository is private. Ask your facilitator for access if the link gives you a 404.
+Install it with the install script, in a terminal, not in Claude Code. The binaries are public, so you need no GitHub account and no access to anything. The dev container already has Studio. Pick your system:
 
-Install it with the GitHub CLI, signed in (`gh auth login`) with access to the repository. Run the command in a terminal, not in Claude Code. Pick your system:
+Interactive component: three small toggle buttons, "macOS (Apple silicon) / Linux", "Windows (PowerShell)" and "macOS (Intel)", selecting which command shows. Default: Windows when the browser reports Windows, otherwise macOS (Apple silicon) / Linux. The command box starts hidden behind the same "Show command" button as the steps above.
 
-Interactive component: two small toggle buttons, "macOS / Linux" and "Windows (PowerShell)", selecting which command shows. Default: Windows when the browser reports Windows, otherwise macOS / Linux. The command box starts hidden behind the same "Show command" button as the steps above.
-
-- macOS / Linux: Installs to `~/.local/bin`. If that folder is not on your `PATH`, the script prints the line to add to your shell profile.
-  Command: `gh release download -R IT-HUSET/andthen-studio -p install.sh -O - | sh`
+- macOS (Apple silicon) / Linux: Installs to `~/.local/bin`. If that folder is not on your `PATH`, the script prints the line to add to your shell profile.
+  Command: `curl -fsSL https://github.com/IT-HUSET/homebrew-andthen-studio/releases/latest/download/install.sh | sh`
 - Windows (PowerShell): Installs to `%LOCALAPPDATA%\Programs\andthen-studio` and adds it to your user `PATH`. Open a new terminal afterwards.
-  Command: `gh release download -R IT-HUSET/andthen-studio -p install.ps1 -O - | Out-String | Invoke-Expression`
+  Command: `irm https://github.com/IT-HUSET/homebrew-andthen-studio/releases/latest/download/install.ps1 | iex`
+- macOS (Intel): Studio 0.3.0 and later need Apple silicon. This installs 0.2.2, the last release built for Intel Macs, to `~/.local/bin`.
+  Command: `curl -fsSL https://github.com/IT-HUSET/homebrew-andthen-studio/releases/download/v0.2.2/install.sh | ANDTHEN_STUDIO_VERSION=v0.2.2 sh`
 
-Check it: `andthen_studio --version` prints the installed release.
+Prefer Homebrew or Scoop? The releases page has those commands. Use one way per machine: each installs its own copy.
+
+Check it: `andthen_studio --version` prints the installed release. At startup Studio says when a newer one exists.
 
 Button: How to use it in the course → (studio)
-Button: [Open AndThen Studio on GitHub →](https://github.com/IT-HUSET/andthen-studio)
+Button: [AndThen Studio releases on GitHub →](https://github.com/IT-HUSET/homebrew-andthen-studio)
 
 ## Next
 

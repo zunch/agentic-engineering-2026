@@ -3,9 +3,10 @@
 # ///
 """Setup check for the course. Run from the repo root: uv run check.py
 
-Green means: git, gh signed in, one host (Claude Code, Codex CLI or
-GitHub Copilot CLI) installed and signed in with AndThen 1.x, and the
-todo-app tests pass. Works on macOS, Linux, WSL and in the dev container.
+Green means: git, gh signed in, Claude Code installed and signed in with
+AndThen 1.x, and the todo-app tests pass. The course assumes Claude Code;
+a ready Codex CLI or GitHub Copilot CLI also counts, for those who chose
+one instead. Works on macOS, Linux, WSL and in the dev container.
 """
 
 import json
@@ -122,7 +123,7 @@ def check_host(name, exe_name, auth_args, andthen_lookup, login_hint):
     if not signed_in:
         problems.append(f"not signed in: {login_hint}")
     if not plugin:
-        problems.append("AndThen not installed: see the README, step 2")
+        problems.append("AndThen not installed: see the README, Get started step 2")
     elif plugin[:1] == "0":
         problems.append(f"AndThen {plugin} is a 0.x release: update to the latest release")
 
@@ -153,7 +154,8 @@ ready = []
 for host in HOSTS:
     result = check_host(*host)
     if result is None:
-        info(f"{host[0]} not installed (one host is enough)")
+        if host[0] == "Claude Code":
+            info("Claude Code not installed: the course assumes it, see the README")
         continue
     label, problems = result
     if problems:
@@ -162,7 +164,7 @@ for host in HOSTS:
         ok(label)
         ready.append(label)
 if not ready:
-    fail("no host is ready: install Claude Code, Codex CLI or Copilot CLI, sign in and install AndThen")
+    fail("Claude Code is not ready: install it, sign in and install AndThen (see the README)")
 
 tests = "not run"
 app = ROOT / "todo-app"
@@ -182,7 +184,9 @@ else:
 print()
 if failures == 0:
     print("GREEN: ready for Day 1.")
-    print("Next: start your host in todo-app/ and ask 'What does this app do? Answer in three lines.'")
+    print("Next: start claude in todo-app/ and ask 'What does this app do? Answer in three lines.'")
+elif os.environ.get("CODESPACES") or os.environ.get("REMOTE_CONTAINERS") or Path("/.dockerenv").exists():
+    print(f"RED: {failures} thing(s) to fix above. In the dev container: see 'Sign in inside the container' in .devcontainer/README.md.")
 else:
     print(f"RED: {failures} thing(s) to fix above. Stuck? Use the dev container (see README).")
 sys.exit(1 if failures else 0)

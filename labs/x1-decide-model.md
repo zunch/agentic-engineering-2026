@@ -20,7 +20,7 @@ Pull X1 when one of these is true for your case:
 
 ## Input
 
-Your team's `<feature-dir>/prd.md`, plus `docs/DECISIONS.md` and `docs/UBIQUITOUS_LANGUAGE.md` if they exist. If your case has no fork yet, your facilitator has the shared-lists PRD, ADR and glossary from the foundation to work on.
+Your team's `<feature-dir>/prd.md`, plus `docs/DECISIONS.md` and `docs/UBIQUITOUS_LANGUAGE.md` if they exist. If your case has no fork yet, use the shared-lists PRD, ADRs and glossary in [`solutions/`](../solutions/README.md).
 
 ## Output
 

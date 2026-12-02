@@ -1,11 +1,11 @@
 ---
 title: AndThen-guiden
-version: 1.57
-date: 2026-11-12
-status: published
+version: 1.64
+date: 2026-12-02
+status: published on GitHub Pages from main
 html: html/andthen-guide.sv.html
-artifact: https://claude.ai/artifact/HAVpWj74fHd8ZMU5xyUJyT
-description: Kursguide till AndThen: installation, hur andthen:init går till steg för steg, en klickbar karta över alla 21 skills, Core Loop från idé till pull request, de andra vägarna och vad varje steg lämnar efter sig, Foundation Lab steg för steg, var AndThen Studio hjälper till var alla delar av AndThen finns och, på en sidoflik, var Claudes minne finns och hur du hanterar det.
+pages: https://it-huset.github.io/agentic-engineering-2026/andthen-guide.sv.html
+description: Kursguide till AndThen: installation, hur andthen:init går till steg för steg, en klickbar karta över alla 21 skills, Core Loop från idé till pull request med vad var och en av dess fem skills gör steg för steg, de andra vägarna och vad varje steg lämnar efter sig, Foundation Lab steg för steg, var AndThen Studio hjälper till var alla delar av AndThen finns och, på en sidoflik, var Claudes minne finns och hur du hanterar det.
 icon: workflow
 tabs: [01-start, 02-setup, 03-init, 04-skills, 05-anatomy, 06-core-loop, 07-paths, 08-foundation-lab, 09-studio, 10-memory]
 depends_on: [shared/skills.md, shared/icons.md, TERMS.md]
@@ -29,4 +29,4 @@ Component: en flikrad under sidhuvudet. Före flikarna, en gång för alla, en l
 
 Component: skogsgrönt band med den vita logotypen.
 
-Byggd på [AndThen](https://github.com/IT-HUSET/andthen) · specdriven agentisk utveckling
+Byggd på [AndThen](https://github.com/IT-HUSET/andthen) · specdriven agentisk utveckling · [Kurssidan](https://it-huset.github.io/agentic-engineering-2026/course.html)

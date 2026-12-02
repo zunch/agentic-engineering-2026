@@ -222,7 +222,7 @@ Component: fyra kolumner under processen (två på en mellanstor skärm, en på 
 - Eyebrow: Steg 3
 - Tint: lav
 - **Rollagenter** · init namnger varje fil som skiljer sig från mallen innan den ersätts
-- **Kritiska regler** · en befintlig policy ersätts bara om du ber om en uppdatering, och du ser diffen först
+- **Kritiska regler** · en befintlig policy behålls och erbjuds inte igen. Efter en uppgradering av AndThen får du den nyare startmallen bara om du ber init om en uppdatering, och du ser diffen först
 - **CLAUDE.md och AGENTS.md** · att göra om båda till den gemensamma layouten eller att lägga till den som saknas
 
 ### Erbjuds igen

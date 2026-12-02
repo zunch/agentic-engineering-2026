@@ -2,7 +2,7 @@
 
 Component: en dialog med id:t `warmup`, som öppnas från exempellänken på F1-kortet. Eyebrow ”F1 · Steg 3”, en Stäng-knapp och sedan innehållet nedan. Diffen visas som ett kodblock där borttagna och tillagda rader har var sin färg. De fem frågorna är en numrerad lista, och varje fråga har en rad ”Kontroll” och en rad ”Här”. Bra och Mindre bra står bredvid varandra och läggs under varandra på en smal skärm.
 
-När en agent fick uppgiften ”Lägg till en kort docstring för modulen i src/app/utils.py som förklarar vad den är till för” svarade den med diffen nedan. Din agent svarar på ett annat sätt, men frågorna är desamma.
+När en agent fick uppgiften ”Bygg ut modulens docstring i src/app/utils.py så att den säger vad varje hjälpfunktion är till för” svarade den med diffen nedan. Din agent svarar på ett annat sätt, men frågorna är desamma.
 
 ```diff
 -"""Shared utility functions for templates and routes."""
@@ -16,7 +16,7 @@ När en agent fick uppgiften ”Lägg till en kort docstring för modulen i src/
 
 ### Fem frågor
 
-1. **Gjorde den det jag bad om?** Kontroll: jämför med din instruktion, ord för ord. Här: delvis. Du bad om en kort docstring, men det fanns redan en, och agenten byggde ut den utan att fråga.
+1. **Gjorde den det jag bad om?** Kontroll: jämför med din instruktion, ord för ord. Här: till största delen. Den nämner de fyra publika hjälpfunktionerna i två grupper, men säger vad de gör tillsammans snarare än vad var och en är till för, och utelämnar den privata `_as_date`.
 2. **Stämmer det?** Kontroll: pröva varje påstående mot koden. Här: ja. Funktionsnamnen finns (`grep -n "^def" src/app/utils.py`), och registreringen i Jinja finns i tre route-filer.
 3. **Höll den sig inom omfånget?** Kontroll: `git diff --stat` visar bara de filer och rader du väntade dig. Här: ja. Bara docstringen i en fil ändrades, ingen kod.
 4. **Passar den in i omgivningen?** Kontroll: titta på koden runt omkring, på stil, längd och ton. Här: tveksamt. Alla andra docstrings i filen är en rad lång, och den här är sex.
@@ -31,11 +31,10 @@ När en agent fick uppgiften ”Lägg till en kort docstring för modulen i src/
 
 ### Mindre bra
 
-- **Den frågade inte.** När det redan fanns en docstring hade det bästa svaret kanske varit ”Det finns redan en. Vill du att jag bygger ut den?”
-- **Den upprepar koden.** Funktionsnamnen står nu både i koden och i docstringen. Lägger du till en funktion blir docstringen fel, om ingen kommer ihåg att uppdatera den.
-- **”Kort” tolkades generöst.** Den är längre än alla andra docstrings i filen.
+- **Den upprepar koden.** Funktionsnamnen står nu både i koden och i docstringen. Lägger du till en funktion blir docstringen fel, om ingen kommer ihåg att uppdatera den. Uppgiften bjöd in till det, och agenten sa inte emot.
+- **Den hoppade över en hjälpfunktion utan att säga det.** `_as_date` är privat, vilket är ett rimligt skäl att lämna den utanför, men instruktionen sa varje hjälpfunktion.
 
-Så hade jag gjort: låtit den befintliga raden vara, eller lagt till högst en mening om varför modulen finns, inte om vad den innehåller.
+Så hade jag gjort: bett om en mening om varför modulen finns, och lämnat vad varje hjälpfunktion gör åt hjälpfunktionernas egna docstrings, som redan säger det.
 
 Poängen med övningen: du äger varje rad, även när agenten har skrivit den. De fem frågorna kommer tillbaka i full skala i F6, när `review` bedömer en hel funktion.
 
@@ -167,7 +166,7 @@ Spara filen. I steg 5 jämför du den med PRD:n som `clarify` skriver.
 
 Component: en dialog med id:t `prd`, som öppnas från exempellänken på F2-kortet och är uppbyggd som de andra genomarbetade exemplen. Eyebrow ”F2 · Steg 4”, en Stäng-knapp och sedan innehållet nedan. Projektträdet är ett mörkt kodblock med nedtonade anteckningar. Raderna bryts aldrig, och blocket rullar i sidled på en smal skärm.
 
-`clarify` skriver ut sökvägen när den är klar, till exempel `Wrote docs/specs/shared-lists/prd.md`. Den katalogen är din `<feature-dir>`. Skriv upp den, eftersom alla steg från F3 till F7 använder den.
+`clarify` skriver ut sökvägen när den är klar, till exempel `Wrote docs/specs/let-people-share-their-lists/prd.md`. Den katalogen är din `<feature-dir>`. Skriv upp den, eftersom alla steg från F3 till F7 använder den.
 
 ```text
 todo-app/
@@ -176,13 +175,13 @@ todo-app/
 │   ├── KEY_DEVELOPMENT_COMMANDS.md    från init i F1
 │   ├── PRODUCT.md                     ny: fas, skala, tekniska icke-mål
 │   └── specs/
-│       └── shared-lists/              ← din <feature-dir>
-│           └── prd.md                 ← PRD:n
+│       └── let-people-share-their-lists/   ← din <feature-dir>
+│           └── prd.md                      ← PRD:n
 ├── src/
 └── tests/
 ```
 
-Det är `clarify` som väljer katalognamnet, så ditt kan skilja sig från `shared-lists`. Kör `ls docs/specs/` från `todo-app/` för att se det.
+Det är `clarify` som väljer katalognamnet, så ditt kan skilja sig från `let-people-share-their-lists`. Kör `ls docs/specs/` från `todo-app/` för att se det.
 
 I F4 skriver `plan` in `plan.json` och FIS:en (`s01-….md`) i samma katalog. I F7 tar `ship` bort de två och behåller `prd.md`: PRD:n är den enda planeringsfil som lever kvar efter branchen.
 
@@ -214,18 +213,22 @@ Dina stories och deras namn kan skilja sig, eftersom det är `plan` som väljer 
 - **Varje FIS**: dess Intent, dess scenarier och What We're NOT Doing. Se hur uppdelningen i stories förhåller sig till din ADR och din ordlista.
 - **Utdata från `plan`**: eventuella `OVERSIZE:`-rader och listorna `Decided:` och `Assumed:` som den avslutar med.
 
-Parkera sedan filerna: flytta `plan.json` och `s*.md`-filerna till `.agent_temp/whole-prd-plan/`. `prd.md` ligger kvar, eftersom steg 3 planerar utifrån den igen.
+Parkera sedan filerna: flytta `plan.json` och `s*.md`-filerna till `.agent_temp/whole-prd-plan/`, spara PRD-diffen bredvid dem och återställ `prd.md`, eftersom steg 3 planerar utifrån PRD:n som du committade i F3.
 
 ## Genomarbetat exempel: dit den parkerade planen flyttar
 
 Component: en dialog med id:t `parked`, som öppnas från exempellänken på F4-kortet och är uppbyggd som de andra genomarbetade exemplen. Eyebrow ”F4 · Steg 1”, en Stäng-knapp och sedan innehållet nedan. Kommandona är ett mörkt kodblock med en Kopiera-knapp. Projektträdet är ett mörkt kodblock med nedtonade anteckningar, som trädet i F2. Raderna bryts aldrig, och blocket rullar i sidled på en smal skärm.
 
-Parkera planen för hela PRD:n före steg 3, annars hamnar planen med en story bredvid den. Kör de här kommandona från `todo-app/` och anpassa katalognamnen till din `<feature-dir>`:
+Parkera planen för hela PRD:n före steg 3, annars hamnar planen med en story bredvid den. Dess ändringar i `prd.md` parkeras också: svar i kravrundan och i sista rundan kan båda ändra den, genom en `clarify`-körning inuti `plan`. Kör de här kommandona från `todo-app/` och anpassa katalognamnen till din `<feature-dir>`:
 
 ```bash
 mkdir -p .agent_temp/whole-prd-plan
 mv docs/specs/let-people-share-their-lists/plan.json docs/specs/let-people-share-their-lists/s*.md .agent_temp/whole-prd-plan/
+git diff docs/specs/let-people-share-their-lists/prd.md > .agent_temp/whole-prd-plan/prd.diff
+git restore docs/specs/let-people-share-their-lists/prd.md
 ```
+
+`git status --short` ska nu inte visa något. Har körningen ändrat en annan spårad fil, till exempel `docs/PRODUCT.md`, lägger du till dess diff med `git diff docs/PRODUCT.md >> .agent_temp/whole-prd-plan/prd.diff` och kör sedan `git restore docs/PRODUCT.md`.
 
 Efter flytten ser projektet ut så här:
 
@@ -234,19 +237,20 @@ todo-app/
 ├── .agent_temp/                            ← git ignorerar den (init lade till den i F1)
 │   └── whole-prd-plan/                     ← ny: den parkerade planen, bara för läsning
 │       ├── plan.json
+│       ├── prd.diff                        ← det som körningen ändrade i prd.md
 │       ├── s01-share-a-list-….md
 │       └── s02-recipient-leaves-….md
 ├── docs/
 │   └── specs/
 │       └── let-people-share-their-lists/   ← din <feature-dir>
-│           └── prd.md                      ← ligger kvar: steg 3 planerar utifrån den igen
+│           └── prd.md                      ← återställd: steg 3 planerar utifrån den igen
 ├── src/
 └── tests/
 ```
 
 Använd `.agent_temp/` inuti `todo-app/`. Git ignorerar just den katalogen, så den parkerade planen hamnar aldrig i en commit. En `.agent_temp/` i repots rot ignoreras inte.
 
-Kontrollera: `ls docs/specs/let-people-share-their-lists/` visar bara `prd.md`.
+Kontrollera: `ls docs/specs/let-people-share-their-lists/` visar bara `prd.md`, och `git status --short` visar ingenting.
 
 ## Genomarbetat exempel: ett handskrivet FIS-skelett
 
@@ -422,9 +426,11 @@ Varje rad pekar på något som körningen lämnade efter sig:
 
 ## Härnäst
 
-Component: en avslutande rad och sedan en rad knappar. Den första är fylld, den andra har bara kontur.
+Component: en avslutande rad, ett kort stycke om var en issue tracker passar in och sedan en rad knappar. Den första är fylld, den andra har bara kontur.
 
 Nu har du kört hela Core Loop en gång. I casearbetet kör du samma loop på ett riktigt case, med en kontrollpunkt vid varje artefakt.
+
+**Var en issue tracker passar in.** Du körde loopen utan issue tracker, och det fungerar. När ditt team har en ansluter den på tre ställen: en issue kan vara startpunkten (ge `clarify` eller `plan` issuens URL i stället för en mening), `tracker publish` gör en PRD och dess plan till en överordnad issue och en underordnad issue per story (X4), och `tracker triage` märker inkommande issues och styr var och en mot implementation eller ett mänskligt beslut (X8). Filerna förblir sanningskällan, och issue trackern är en vy av dem.
 
 - Tillbaka till Core Loop → (loop)
 - Läs labböversikten på GitHub → (https://github.com/IT-HUSET/agentic-engineering-2026/blob/main/labs/README.md)

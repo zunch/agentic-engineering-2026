@@ -6,7 +6,7 @@
 
 **What you have at the end:** a chain of review reports, each one naming the report before it, one commit per fix round, and a written comparison of the stop condition you guessed with the one the recipe uses. Optionally, the loop as a project skill your team calls by name.
 
-> **Skills:** `review`, `implement-fix` · AndThen COOKBOOK: *Review and fix until clean, from a coordinating session* · Playbook background: §11.
+> **Skills:** `review`, `implement-fix` · AndThen COOKBOOK: *Review and fix until clean, from a coordinating session* · Playbook background: the guide *Review and checks*.
 
 ## When to pull it
 
@@ -43,7 +43,7 @@ Your team's built `plan.json`, after its last story is `done`. If you have none,
    - **Is the final verdict the reviewer's?** The coordinator reports it. It never re-grades it.
    - **What is left?** Each `Note` and `DEFERRED` finding is now yours to decide.
 4. **Compare with your guess.** Write one line: where would your stop condition have ended the loop, and what would it have missed?
-5. **Optional: make it a project skill.** The COOKBOOK recipe *A recipe you run every week* shows how. Put the fixed parts in `.claude/skills/review-loop/SKILL.md` and keep the target as `$ARGUMENTS`. Symlink it at `.agents/skills/review-loop` for Codex.
+5. **Optional: make it a project skill.** The COOKBOOK recipe *A recipe you run every week* shows how. Put the fixed parts in `.claude/skills/review-loop/SKILL.md` and keep the target as `$ARGUMENTS`.
 
 <details>
 <summary>Answer: why "until PASS" is the wrong stop condition</summary>
@@ -78,5 +78,3 @@ One round of `review --fix` is the whole job when its `Next` line asks for no fo
 
 - **Stopping on the verdict.** "Until PASS" or "until no MEDIUM remains" can loop forever, or end with a verdict the coordinator wrote itself.
 - **Running the reviews in the coordinating session.** The reports and diffs fill it, and the reviewer is no longer fresh.
-- **Commits fail on Codex.** The `workspace-write` sandbox blocks writes in `.git`. Add `--add-dir <repo>/.git` when you run `codex exec`.
-- **Codex's agent limit.** A long loop can log `agent thread limit reached`. In the reference run the loop carried on, but expect it on a big target.

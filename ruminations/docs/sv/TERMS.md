@@ -103,6 +103,16 @@ Den svenska guiden är samma sida som den engelska, i svenska meningar. Den här
 | worked example | genomarbetat exempel |
 | sizing check | storlekskontroll |
 | right-size | välja rätt storlek |
+| plan run, story run (exec-plan) | plankörning, storykörning |
+| wave, batch (exec-plan) | våg; ”omgång” är en frågeomgång eller en fixomgång |
+| fix round | fixomgång |
+| verdict | utlåtande |
+| lens (review) | lins |
+| second opinion | andra bedömning |
+| unattended | obevakad |
+| default branch | standardbranch |
+| remote | remote-repo, remote-branch (inte ”fjärr”) |
+| apply a finding | åtgärda ett fynd (inte ”genomföra”) |
 
 ## Etiketter på sidan
 
@@ -132,6 +142,8 @@ Samma engelska etikett blir alltid samma svenska.
 | Worked example | Genomarbetat exempel |
 | Optional | Valfritt |
 | Note | Obs |
+| You answer | Du svarar |
+| Only in some runs (dashed) | Bara i vissa körningar (streckad) |
 | Session start | Vid sessionsstart |
 | After ship | Efter ship |
 | Your setup | Din miljö |

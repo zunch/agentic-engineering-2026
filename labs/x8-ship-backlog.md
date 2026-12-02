@@ -6,7 +6,7 @@
 
 **What you have at the end:** a PR whose text carries the intent, outcomes, proof and door type, Learnings landed from the FIS observations, if needed a PR opened early with the plan kept on the branch, and issues you have triaged, with an agent brief on the ones that are ready.
 
-> **Skills:** `ship` (in depth), `tracker triage` · Playbook background: §6 and §15.
+> **Skills:** `ship` (in depth), `tracker triage` · Playbook background: the guides *Write and split the task* and *Run the workflow as a team*.
 
 ## When to pull it
 

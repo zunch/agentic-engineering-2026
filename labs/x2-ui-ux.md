@@ -20,7 +20,7 @@ Pull X2 when one of these is true for your case:
 
 ## Input
 
-Your team's `<feature-dir>/prd.md` (requirements as text, a file or a PRD is required). If your case has no UI, your facilitator has the shared-lists PRD: its UI surface is a share dialog and a member list, built from the Shoelace components `todo-app/` already uses.
+Your team's `<feature-dir>/prd.md` (requirements as text, a file or a PRD is required). If your case has no UI, use the shared-lists PRD in [`solutions/`](../solutions/f2-shared-lists-prd.md): its UI surface is a share dialog and a member list, built from the Shoelace components `todo-app/` already uses.
 
 ## Output
 

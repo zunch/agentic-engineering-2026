@@ -18,7 +18,7 @@ npm install -g @openai/codex @github/copilot >/dev/null 2>&1 \
 # /usr/local/bin, because shells that skip /etc/bash.bashrc (SSH commands, login shells) lack ~/.local/bin.
 # pipefail, so a failed download is not hidden by sh running an empty script.
 echo "Installing AndThen Studio (latest release)..."
-studio_install=https://github.com/IT-HUSET/andthen-studio-releases/releases/latest/download/install.sh
+studio_install=https://github.com/IT-HUSET/homebrew-andthen-studio/releases/latest/download/install.sh
 (set -o pipefail; curl -fsSL "$studio_install" | sudo ANDTHEN_STUDIO_INSTALL_DIR=/usr/local/bin sh) \
   || echo "Note: install failed. Retry: curl -fsSL $studio_install | sudo ANDTHEN_STUDIO_INSTALL_DIR=/usr/local/bin sh"
 

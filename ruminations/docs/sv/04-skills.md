@@ -8,7 +8,7 @@ depends_on: [shared/skills.md, shared/icons.md]
 
 # Skills i AndThen
 
-Eyebrow: Skills i AndThen · {andthen_version}
+Eyebrow: Skills i AndThen · {andthen_version} eller senare
 
 ## Översikt över AndThens {skill_count} skills
 

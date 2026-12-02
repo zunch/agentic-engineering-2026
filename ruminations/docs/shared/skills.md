@@ -1,13 +1,13 @@
 ---
 title: AndThen skills
-andthen_version: 1.1.0
+andthen_version: 1.4.1
 source: ~/.claude/plugins/marketplaces/andthen/plugin/skills/*/SKILL.md
 used_by: [03-init, 04-skills, 06-core-loop]
 ---
 
 # AndThen skills
 
-The registry of every skill in AndThen 1.1.0. The number of skills shown on the page is counted from this file, never typed by hand.
+The registry of every skill in AndThen 1.4.1. The number of skills shown on the page is counted from this file, never typed by hand.
 
 ## Groups
 
@@ -95,7 +95,7 @@ Fields per skill: Group, Role (the short line on the map), Optional, Map (x, y, 
 - When: On a brownfield codebase, before you change it.
 - Reads: The existing codebase
 - Command: `/andthen:describe`
-- Works with: init, architecture, domain, visualize
+- Works with: init, decide, architecture, domain, visualize
 - Result: map · Architecture docs · How the code is built today, plus the requirements it implies. --model adds a typed model.
 
 ### domain
@@ -168,11 +168,11 @@ Fields per skill: Group, Role (the short line on the map), Optional, Map (x, y, 
 - Optional: yes
 - Map: 389, 318, 140, 64
 - Document: ADRs
-- Summary: Interviews you over the technical choices the solution needs, recommends each one, weighs a contested one in a trade-off, and writes ADRs.
+- Summary: Interviews you over the technical choices the solution needs, recommends each one, weighs a contested one in a trade-off, takes one oracle second opinion on its one-way doors, and writes ADRs.
 - When: Optional. For a choice that binds beyond one story or is costly to reverse.
-- Reads: The PRD or the open question
+- Reads: The PRD, the open question, or the decisions describe discovered
 - Command: `/andthen:decide`
-- Works with: clarify, plan, architecture, domain, spike
+- Works with: clarify, describe, plan, architecture, domain, spike
 - Result: seal · ADR · An Architecture Decision Record for each settled choice, and the PRD rows it settles now cite it. domain adds a glossary.
 - Tag: ADR
 
@@ -213,7 +213,7 @@ Fields per skill: Group, Role (the short line on the map), Optional, Map (x, y, 
 - Summary: The only review skill. Lenses for code, gap (against the FIS), security and outcome (against the PRD), plus PR review. Routes findings into Fix or Note, and --fix applies them.
 - When: Always, after exec-plan.
 - Reads: The change, its FIS and its PRD
-- Command: `/andthen:review --fix`
+- Command: `/andthen:review --fix <plan.json>`
 - Works with: exec-plan, ship, implement-fix, simplify-code, visual-validation
 - Result: checklist · Review report · Findings sorted into Fix and Note, with a PASS or FAIL verdict. --fix applies and commits the Fix ones.
 - Tag: review report
@@ -225,7 +225,7 @@ Fields per skill: Group, Role (the short line on the map), Optional, Map (x, y, 
 - Map: 1085, 318, 140, 64
 - Document: pull request
 - Summary: Keeps the implementation observations worth keeping and commits. Then, on one ask, it pushes, opens the pull request, and deletes or keeps the plan bundle.
-- When: Last. Nothing is pushed until you say yes.
+- When: Last. Nothing is pushed until you say yes, unless you run it with --auto.
 - Reads: The branch and its plan
 - Command: `/andthen:ship`
 - Works with: review, implement-fix

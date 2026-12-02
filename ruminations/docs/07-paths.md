@@ -4,7 +4,7 @@ tab: Paths
 token: paths
 order: 7
 depends_on: []
-source: AndThen 1.1.0 – plugin/README.md and COOKBOOK.md (https://github.com/IT-HUSET/andthen), labs/x2-ui-ux.md
+source: AndThen 1.4.1 – plugin/README.md and COOKBOOK.md (https://github.com/IT-HUSET/andthen), labs/x2-ui-ux.md
 ---
 
 # AndThen Paths
@@ -91,7 +91,7 @@ Interactive component: a list of situation buttons on the left and a card on the
 
 - Situation: A codebase AndThen has never seen
 - Chain: init, describe
-- Text: `init` writes the Project Document Index, so every skill knows where documents live. `describe` maps the code without changing it.
+- Text: `init` writes the Project Document Index, so every skill knows where documents live. `describe` maps the code without changing it, and closes on `decide`, which records the discovered decisions you confirm in `docs/DECISIONS.md`.
 - You get: The Architecture document, `requirements-discovered.md` and `decisions-discovered.md` for the team to review, and a Conventions section in `CLAUDE.md`.
 - Command: `/andthen:init`
 - Command: `/andthen:describe`
@@ -162,7 +162,7 @@ Interactive component: a timeline with one column per stage and one row per arti
 | Review report | beside the reviewed spec, else `.agent_temp/reviews/` | `review` | `implement-fix`, `ship` | review | after | local | Gitignored by default: a working file for one run. Its verdict goes into the PR text. |
 | Tech Debt | `docs/TECH-DEBT-BACKLOG.md` | `review --fix` and `implement-fix` for findings you defer, `triage` | the skill working in that area | review | after | kept | Each entry names its blocker. Only what you approve is written. |
 | Learnings | `docs/LEARNINGS.md` | `ship`, from the FIS observations; also `triage` and `handoff` | every skill at task start | ship | after | kept | The traps worth remembering, one bullet each. |
-| Pull request | on GitHub | `ship`, after your yes | your reviewers | ship | after | kept | Intent, outcomes, the proof of each, the door type, where to read closely, and a closing Ship summary. With a squash merge it is where the FIS's story lives on. |
+| Pull request | on GitHub | `ship`, after your yes | your reviewers | ship | after | kept | Intent, outcomes, the proof of each, the door type, where to read closely, what stays open, a Decided without asking table, and a closing Ship summary. With a squash merge it is where the FIS's story lives on. |
 | Handoff | `.agent_temp/handoff/` | `handoff` | the next fresh session | req | after | local | Written at any step. Under `.agent_temp/`, so never committed. |
 
 ### After ship
@@ -177,7 +177,7 @@ Component: white cards in a grid, three across (one on a phone). Each card has a
 
 1. **Build the next feature** · The PRD's Out of Scope and Open Questions are a ready backlog. Start a new branch from `main` and pick one. · `/andthen:clarify "<the next idea>"`
 2. **Pay down tech debt** · Every deferred finding sits in `docs/TECH-DEBT-BACKLOG.md` with its blocker. An entry you can state in one sentence is an `implement-fix`. · `/andthen:implement-fix "<an entry from docs/TECH-DEBT-BACKLOG.md>"`
-3. **Act on what ship recommended** · `ship` writes only Learnings and the PRD's Shipped line. It recommends the rest, such as a `decide` run for a design change no ADR records yet. · `/andthen:decide "<the change ship named>"`
+3. **Act on what ship recommended** · `ship` writes Learnings and the PRD's Shipped line, and repoints links into the files it deletes. It recommends the rest, such as a `decide` run for a design change no ADR records yet. · `/andthen:decide "<the change ship named>"`
 4. **Check the outcome** · Did the feature solve the PRD's problem for its users? The outcome lens reads the PRD against what was built. · `/andthen:review --mode outcome docs/specs/<feature>/prd.md`
 5. **Triage the incoming issues** · New ideas and bugs pile up in the tracker. `tracker triage` labels and routes each one; you ratify every write. · `/andthen:tracker triage "the ten oldest"`
 6. **Stop for the day** · Hand off with the next focus, so tomorrow's fresh session starts from files, not memory. · `/andthen:handoff "next: <the focus>"`

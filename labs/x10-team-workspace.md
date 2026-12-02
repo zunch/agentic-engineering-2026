@@ -6,7 +6,7 @@
 
 **What you have at the end:** a personal home each, `team-home` with an `AGENTS.md`, a catalog file per repo and a plugin installed in one of your repos, two ADRs for the choices that are hard to undo, and a measured answer to "what does each one add?" from three questions asked in three arms.
 
-> **Skills:** `clarify`, `decide`, `plan`, `exec-plan`, `review`, `ship`, `init`, and Claude Code's plugin marketplace, hooks and `AGENTS.md` · Builds on the skill and hooks from [X9](x9-harness-workshop.md). Claude Code only: a team on Codex or Copilot CLI can keep `AGENTS.md` and the catalog, but the plugin format here is not checked for their hosts.
+> **Skills:** `clarify`, `decide`, `plan`, `exec-plan`, `review`, `ship`, `init`, and Claude Code's plugin marketplace, hooks and `AGENTS.md` · Builds on the skill and hooks from [X9](x9-harness-workshop.md).
 
 ## When to pull it
 
@@ -257,7 +257,7 @@ Ask yourself: which number would you say aloud in a review, and which is an anec
 - [ ] Each of you has a personal home linked as `~/work/CLAUDE.md`, and a fresh session in a child repo answers where another repo is with no Read and no Bash search.
 - [ ] A fresh session in `team-home` answers the three questions right without exploring: no Read and no Bash `find`, `grep`, `rg`, `ls` or `cat` outside `catalog/`. `/memory` lists `AGENTS.md`.
 - [ ] The plugin is installed in a child repo, its skill is invoked in a fresh session there, and a hook fires when you provoke it (`claude plugin details <plugin>`, `/hooks`). The originals are gone from the repo they came from.
-- [ ] `wc -l AGENTS.md CLAUDE.md` is under 200 (imported files count), and five random lines each pass the entry test (Playbook §14): no sensor, workflow step, skill or doc could carry the line, and it came up three times
+- [ ] `wc -l AGENTS.md CLAUDE.md` is under 200 (imported files count), and five random lines each pass the entry test (from the playbook guide *Learn from errors* and its tech deck): no sensor, workflow step, skill or doc could carry the line, and it came up three times
 - [ ] `claude plugin validate .` passes, and both ADRs state their door type.
 - [ ] `answers.md` and `runs.md` exist with nine rows, your guess beside the outcome, correctness reported per question.
 
@@ -295,7 +295,7 @@ None of these is part of the exercise. Pick one your team misses and build its s
 - **More team skills.** A skill for a prompt pasted three times, added to the plugin you have. Remove skills nobody calls (`claude plugin details` shows the cost).
 - **A knowledge base ("LLM wiki").** Human-edited pages in `wiki/` with one pointer line in `AGENTS.md`, new pages by PR through the session flow. Context files that load every session rarely raise solve rates (Gloaguen et al., [arXiv 2602.11988](https://arxiv.org/abs/2602.11988)), so keep pages for what differs from the defaults.
 - **Onboarding.** A skill such as `/team-tools:onboard` that points a new colleague at the catalog and the rules. Step 5's three questions double as the test.
-- **How the team is doing.** Numbers you already have (PR lead time from `gh`, review findings per plan, friction-log length), read at the retro. The playbook (§15) says to measure DORA outcomes and never "% of code AI-generated" or self-reported productivity. A short DevEx question at the retro (feedback loops, cognitive load, flow) is this course's own advice, not the playbook's.
+- **How the team is doing.** Numbers you already have (PR lead time from `gh`, review findings per plan, friction-log length), read at the retro. The playbook guide *Run the workflow as a team* says to record delivery throughput, change-failure rate and spend, and to track time to first review beside the share of changes merged without human review. A short DevEx question at the retro (feedback loops, cognitive load, flow) is this course's own advice, not the playbook's.
 
 ## Sizing check
 

@@ -4,7 +4,7 @@ tab: Vägar
 token: paths
 order: 7
 depends_on: []
-source: AndThen 1.1.0 – plugin/README.md and COOKBOOK.md (https://github.com/IT-HUSET/andthen), labs/x2-ui-ux.md
+source: AndThen 1.4.1 – plugin/README.md and COOKBOOK.md (https://github.com/IT-HUSET/andthen), labs/x2-ui-ux.md
 ---
 
 # Vägar i AndThen
@@ -91,7 +91,7 @@ Interactive component: en lista med situationsknappar till vänster och ett kort
 
 - Situation: En kodbas som AndThen aldrig har sett
 - Chain: init, describe
-- Text: `init` skriver Project Document Index, så att varje skill vet var dokumenten finns. `describe` kartlägger koden utan att ändra den.
+- Text: `init` skriver Project Document Index, så att varje skill vet var dokumenten finns. `describe` kartlägger koden utan att ändra den och avslutar med att peka på `decide`, som för in de upptäckta beslut du bekräftar i `docs/DECISIONS.md`.
 - You get: Arkitekturdokumentet, `requirements-discovered.md` och `decisions-discovered.md` som teamet granskar, och ett avsnitt Conventions i `CLAUDE.md`.
 - Command: `/andthen:init`
 - Command: `/andthen:describe`
@@ -162,7 +162,7 @@ Interactive component: en tidslinje med en kolumn per fas och en rad per artefak
 | Granskningsrapport | bredvid den granskade specen, annars `.agent_temp/reviews/` | `review` | `implement-fix`, `ship` | review | after | local | Gitignorerad som standard: en arbetsfil för en körning. Utlåtandet hamnar i PR-texten. |
 | Teknisk skuld | `docs/TECH-DEBT-BACKLOG.md` | `review --fix` och `implement-fix` för fynd du skjuter upp, `triage` | den skill som arbetar i det området | review | after | kept | Varje post anger vad som blockerar den. Bara det du godkänner skrivs. |
 | Lärdomar | `docs/LEARNINGS.md` | `ship`, från FIS:ens observationer, och även `triage` och `handoff` | varje skill när en uppgift börjar | ship | after | kept | Fällorna som är värda att minnas, en punkt för varje. |
-| Pull request | på GitHub | `ship`, när du har sagt ja | dina granskare | ship | after | kept | Avsikt, utfall, beviset för varje utfall, dörrtypen, var granskaren ska läsa noga och en avslutande Ship summary. Vid en squash-merge är det här som berättelsen om FIS:en finns kvar. |
+| Pull request | på GitHub | `ship`, när du har sagt ja | dina granskare | ship | after | kept | Avsikt, utfall, beviset för varje utfall, dörrtypen, var granskaren ska läsa noga, vad som står öppet, en tabell Decided without asking och en avslutande Ship summary. Vid en squash-merge är det här som berättelsen om FIS:en finns kvar. |
 | Överlämning | `.agent_temp/handoff/` | `handoff` | nästa nya session | req | after | local | Skrivs i vilket steg som helst. Ligger under `.agent_temp/` och committas därför aldrig. |
 
 ### Efter ship
@@ -177,7 +177,7 @@ Component: vita kort i ett rutnät, tre i bredd (ett på en telefon). Varje kort
 
 1. **Bygg nästa funktion** · PRD:ns Out of Scope och Open Questions är en färdig backlog. Skapa en ny branch från `main` och välj en punkt. · `/andthen:clarify "<the next idea>"`
 2. **Betala av teknisk skuld** · Varje uppskjutet fynd ligger i `docs/TECH-DEBT-BACKLOG.md` tillsammans med det som blockerar det. En post som du kan formulera i en mening är en `implement-fix`. · `/andthen:implement-fix "<an entry from docs/TECH-DEBT-BACKLOG.md>"`
-3. **Gör det som ship rekommenderade** · `ship` skriver bara lärdomar och PRD:ns Shipped-rad. Resten rekommenderar den, till exempel en körning av `decide` för en designändring som ingen ADR dokumenterar än. · `/andthen:decide "<the change ship named>"`
+3. **Gör det som ship rekommenderade** · `ship` skriver lärdomar och PRD:ns Shipped-rad och pekar om länkar till filerna som den tar bort. Resten rekommenderar den, till exempel en körning av `decide` för en designändring som ingen ADR dokumenterar än. · `/andthen:decide "<the change ship named>"`
 4. **Kontrollera utfallet** · Löste funktionen PRD:ns problem för sina användare? Linsen outcome läser PRD:n mot det som byggdes. · `/andthen:review --mode outcome docs/specs/<feature>/prd.md`
 5. **Sortera inkommande ärenden** · Nya idéer och buggar samlas i trackern. `tracker triage` sätter etikett på varje ärende och skickar det vidare, och du godkänner allt den skriver. · `/andthen:tracker triage "the ten oldest"`
 6. **Sluta för dagen** · Lämna över med nästa fokus, så att morgondagens nya session börjar från filer och inte från minnet. · `/andthen:handoff "next: <the focus>"`

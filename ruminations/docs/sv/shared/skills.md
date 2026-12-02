@@ -1,13 +1,13 @@
 ---
 title: Skills i AndThen
-andthen_version: 1.1.0
+andthen_version: 1.4.1
 source: ~/.claude/plugins/marketplaces/andthen/plugin/skills/*/SKILL.md
 used_by: [03-init, 04-skills, 06-core-loop]
 ---
 
 # Skills i AndThen
 
-Förteckningen över alla skills i AndThen 1.1.0. Antalet skills som sidan visar räknas fram ur den här filen och skrivs aldrig in för hand.
+Förteckningen över alla skills i AndThen 1.4.1. Antalet skills som sidan visar räknas fram ur den här filen och skrivs aldrig in för hand.
 
 ## Grupper
 
@@ -95,7 +95,7 @@ Fält per skill: Group, Role (den korta raden på kartan), Optional, Map (x, y, 
 - When: I en befintlig kodbas (brownfield), innan du ändrar den.
 - Reads: Den befintliga kodbasen
 - Command: `/andthen:describe`
-- Works with: init, architecture, domain, visualize
+- Works with: init, decide, architecture, domain, visualize
 - Result: map · Arkitekturdokument · Hur koden är byggd i dag, plus de krav som går att läsa ut ur den. --model lägger till en typad modell.
 
 ### domain
@@ -168,11 +168,11 @@ Fält per skill: Group, Role (den korta raden på kartan), Optional, Map (x, y, 
 - Optional: yes
 - Map: 389, 318, 140, 64
 - Document: ADR:er
-- Summary: Intervjuar dig om de tekniska val som lösningen kräver, rekommenderar ett alternativ för varje val, väger ett omstritt val i en avvägning och skriver ADR:er.
+- Summary: Intervjuar dig om de tekniska val som lösningen kräver, rekommenderar ett alternativ för varje val, väger ett omstritt val i en avvägning, tar in en andra bedömning från oracle för sina envägsdörrar och skriver ADR:er.
 - When: Valfritt. För ett val som påverkar mer än en story eller är dyrt att backa från.
-- Reads: PRD:n eller den öppna frågan
+- Reads: PRD:n, den öppna frågan eller besluten som describe hittade
 - Command: `/andthen:decide`
-- Works with: clarify, plan, architecture, domain, spike
+- Works with: clarify, describe, plan, architecture, domain, spike
 - Result: seal · ADR · En Architecture Decision Record för varje val som är avgjort, och PRD-raderna som den avgör hänvisar nu till den. domain lägger till en ordlista.
 - Tag: ADR
 
@@ -213,7 +213,7 @@ Fält per skill: Group, Role (den korta raden på kartan), Optional, Map (x, y, 
 - Summary: Den enda granskningsskillen. Den har linserna code, gap (mot FIS:en), security och outcome (mot PRD:n), plus granskning av PR:er. Fynden sorteras i Fix eller Note, och --fix genomför dem.
 - When: Alltid, efter exec-plan.
 - Reads: Ändringen, dess FIS och dess PRD
-- Command: `/andthen:review --fix`
+- Command: `/andthen:review --fix <plan.json>`
 - Works with: exec-plan, ship, implement-fix, simplify-code, visual-validation
 - Result: checklist · Granskningsrapport · Fynd sorterade i Fix och Note, med utlåtandet PASS eller FAIL. --fix genomför och committar Fix-fynden.
 - Tag: granskningsrapport
@@ -225,7 +225,7 @@ Fält per skill: Group, Role (den korta raden på kartan), Optional, Map (x, y, 
 - Map: 1085, 318, 140, 64
 - Document: pull request
 - Summary: Sparar det som är värt att behålla ur Implementation Observations och committar. Efter en enda fråga pushar den, öppnar pull requesten och raderar eller behåller planpaketet.
-- When: Sist. Ingenting pushas förrän du säger ja.
+- When: Sist. Ingenting pushas förrän du säger ja, om du inte kör den med --auto.
 - Reads: Branchen och dess plan
 - Command: `/andthen:ship`
 - Works with: review, implement-fix

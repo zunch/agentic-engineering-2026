@@ -222,7 +222,7 @@ Component: four columns under the process (two on a medium screen, one on a phon
 - Eyebrow: Step 3
 - Tint: lav
 - **Role agents** · each file that differs from the template is named before it is replaced
-- **Critical rules** · an existing policy is replaced only when you ask for an update, with the diff shown first
+- **Critical rules** · an existing policy is kept and not offered again. After an AndThen upgrade you get the newer starter only when you ask init for an update, with the diff shown first
 - **CLAUDE.md and AGENTS.md** · converting both to the shared layout, or adding the missing one
 
 ### Offered again

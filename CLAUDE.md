@@ -10,23 +10,14 @@ This repo is for **learning by doing**. Follow the labs in [`labs/`](labs/README
 
 ## Setup
 
-Install AndThen as a plugin for your agent (Claude Code, Codex CLI or GitHub Copilot CLI):
+The course assumes Claude Code. Install AndThen as a plugin in Claude Code:
 
-```bash
-# Claude Code
+```
 /plugin marketplace add IT-HUSET/andthen
 /plugin install andthen@andthen
-
-# Codex CLI
-codex plugin marketplace add IT-HUSET/andthen
-codex plugin add andthen@andthen
-
-# GitHub Copilot CLI
-copilot plugin marketplace add IT-HUSET/andthen
-copilot plugin install andthen@andthen
 ```
 
-This installs the latest release; the course material is based on AndThen 1.0.0. If AndThen is already installed, update it (`claude plugin update andthen@andthen` in Claude Code). If it was added from a tag or `@develop`, remove the `andthen` marketplace first (`/plugin marketplace remove andthen`; in Codex `codex plugin remove andthen@andthen`, then `codex plugin marketplace remove andthen`; in Copilot `copilot plugin marketplace remove andthen`): a marketplace stays on the ref it was added with. The labs show the `/andthen:<name>` commands of Claude Code and Copilot CLI. In Codex, ask for the skill by name: *Run the `andthen:init` skill*.
+This installs the latest release; the course runs AndThen 1.4.1 or later. If AndThen is already installed, update it with `claude plugin update andthen@andthen`. If it was added from a tag or `@develop`, run `/plugin marketplace remove andthen` first and add it again: a marketplace stays on the ref it was added with. Using Codex CLI or GitHub Copilot CLI instead: see the [README](README.md#install-the-tools).
 
 Then, when unsure where to start, run `/andthen:now-what`: it inspects the project and routes you to the right skill.
 

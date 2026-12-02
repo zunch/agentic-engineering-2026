@@ -4,7 +4,7 @@ tab: Anatomi
 token: anatomy
 order: 5
 depends_on: []
-source: AndThen 1.1.0 – plugin/README.md, skills/init/references/offers.md, skills/init/templates/, hooks/README.md, permissions/README.md (https://github.com/IT-HUSET/andthen); the plugin folders under ~/.claude/plugins/
+source: AndThen 1.4.1 – plugin/README.md, skills/init/references/offers.md, skills/init/templates/, extras/hooks/README.md, extras/permissions/README.md (https://github.com/IT-HUSET/andthen); the plugin folders under ~/.claude/plugins/
 ---
 
 # AndThens anatomi
@@ -44,11 +44,11 @@ Interactive component: tre vita kort bredvid varandra (staplade på en telefon),
 | `plugins/` | 1 | Alla plugins och marketplaces som Claude Code känner till. | `/plugin`-kommandona | Aldrig för hand. Läs de två JSON-filerna för att se vad du kör. |
 | `known_marketplaces.json` | 2 | Varje marketplace och källan den följer: för AndThen är det `IT-HUSET/andthen`: den senaste releasen som standard, `@develop` för förhandsreleaser eller en release-tagg. | `/plugin marketplace add` | Läs den för att se vilken branch eller tagg du följer. |
 | `installed_plugins.json` | 2 | Varje installerat plugin, dess version och mappen det laddas från. | `/plugin install` | Läs den för att se vilken AndThen-version som är installerad. |
-| `marketplaces/andthen/` | 2 | En klon av hela AndThen-repot: pluginet plus README, COOKBOOK, CHANGELOG, hooks och behörigheter. | `/plugin marketplace add` och varje uppdatering | Läs COOKBOOK här, och kopiera hooks eller behörigheter därifrån. |
+| `marketplaces/andthen/` | 2 | En klon av hela AndThen-repot: pluginet plus README, COOKBOOK, CHANGELOG och de valfria tilläggen: hooks, behörigheter och lean-context-inställningar. | `/plugin marketplace add` och varje uppdatering | Läs COOKBOOK här, och kopiera hooks eller behörigheter från mappen `extras/`. |
 | `COOKBOOK.md` | 3 | Recept: vilken väg som passar i vilken situation, och artefakttabellen som fliken Vägar bygger på. | AndThens författare | När du undrar hur skills passar ihop. |
-| `hooks/` | 3 | Valfria hooks för Claude Code: en stoppar destruktiva shell-kommandon, en säger till när kontexten börjar bli stor och två skickar notiser till dig. | AndThens författare | Kopiera dem du vill ha till dina inställningar. Inget installeras åt dig. |
-| `permissions/` | 3 | Exempel på behörighets- och sandboxinställningar som håller shell-kommandon borta från dina hemligheter och från nätverket. | AndThens författare | Kopiera det du behöver. Inget installeras åt dig. |
-| `cache/andthen/andthen/1.1.0/` | 2 | Den installerade kopia som Claude Code faktiskt laddar, en mapp per version. Innehållet visas i mittenkortet. | `/plugin install` och varje uppdatering | Aldrig. En uppdatering ersätter den. |
+| `extras/hooks/` | 3 | Valfria hooks för Claude Code: en stoppar destruktiva shell-kommandon, en säger till när kontexten börjar bli stor och två skickar notiser till dig. | AndThens författare | Kopiera dem du vill ha till dina inställningar. Inget installeras åt dig. |
+| `extras/permissions/` | 3 | Exempel på behörighets- och sandboxinställningar som håller shell-kommandon borta från dina hemligheter och från nätverket. | AndThens författare | Kopiera det du behöver. Inget installeras åt dig. |
+| `cache/andthen/andthen/<version>/` | 2 | Den installerade kopia som Claude Code faktiskt laddar, en mapp per version. Innehållet visas i mittenkortet. | `/plugin install` och varje uppdatering | Aldrig. En uppdatering ersätter den. |
 
 ### plugin
 
@@ -87,7 +87,7 @@ Interactive component: tre vita kort bredvid varandra (staplade på en telefon),
 | `PRODUCT.md` | 2 | Vision, principer, icke-mål och uppgifterna under Proportionality (fas, skala, tekniska icke-mål) som avgör hur stort varje förslag blir. | den första av `clarify`, `decide`, `plan` och `architecture` som behöver dem | När fasen eller skalan ändras. |
 | `DECISIONS.md` och `adrs/` | 2 | ADR-indexet, Still Current-raderna och själva ADR:erna. | `decide` | Läs innan du öppnar ett val på nytt. |
 | `UBIQUITOUS_LANGUAGE.md` | 2 | Ett namn per begrepp, och synonymerna du ska undvika. | `domain --mode glossary`, `clarify` | När en term har satt sig. |
-| `LEARNINGS.md` | 2 | Fällor som är värda att minnas: ”se upp för X”, ett fel som inte var uppenbart och som någon har råkat ut för. Varför ett val gjordes hör hemma i `DECISIONS.md`. | `ship`, `triage`, `handoff` | Läs den när du börjar på en uppgift. |
+| `LEARNINGS.md` | 2 | Fällor som är värda att minnas: ”se upp för X”, ett fel som inte var uppenbart och som någon har råkat ut för. Varför ett val gjordes hör hemma i `DECISIONS.md`. | `exec-plan`, `review`, `implement-fix`, `ship`, `triage`, `handoff` | Läs den när du börjar på en uppgift. |
 | `TECH-DEBT-BACKLOG.md` | 2 | Uppskjutna rättelser med det som blockerar dem, ordnade efter allvarlighetsgrad, så att ett fynd du skjuter upp inte glöms bort. | `review --fix` och `implement-fix` för fynd du skjuter upp, `triage` | Läs den när du arbetar i ett område som har en post i listan. En post som du kan beskriva i en mening är en `implement-fix`. |
 | `specs/<feature>/` | 2 | PRD:n och, så länge branchen lever, `plan.json`, FIS-filerna och granskningsrapporterna. `ship` tar bort planfilerna när du säger ja, eller behåller dem markerade `shipped`. | `clarify`, `plan`, `exec-plan`, `review` | Läs PRD:n och låt skills sköta resten. |
 | `research/`, `models/`, `wireframes/`, `design-system/` | 2 | Avvägningsanalyser, typade modeller, wireframes, klickbara mockups (i `mockups/`, en mapp per funktion) och designsystemet, vart och ett när dess skill körs. | `decide`, `describe --model`, `domain`, `ui-ux-design` | Committa dem. Läs dem innan du tar upp frågan igen. |
@@ -110,11 +110,11 @@ Component: en tabell med tre kolumner, Fråga, Var och Hur, i en vit ruta som g�
 | Vilka kommandon som bevisar att koden fungerar | `docs/KEY_DEVELOPMENT_COMMANDS.md` | Ändra raderna `fast` och `full`. `exec-plan` kör `fast` för varje story och `full` på det färdiga trädet. |
 | Regler som varje session måste följa | `CLAUDE.md` | Lägg till dem under Project-Specific Guidelines and Rules, eller ta in avsnittet Critical Rules som `init` erbjuder. |
 | Vilken AndThen-version du kör | `~/.claude/plugins/known_marketplaces.json` och `installed_plugins.json` | Uppdatera med `/plugin marketplace update andthen` och `/plugin update andthen@andthen` och starta sedan om. Vill du byta branch eller tagg tar du bort marketplacen och lägger till den igen som `IT-HUSET/andthen@<ref>`. |
-| Vad en granskning hoppar över eller lägger till | `docs/REVIEW-POLICY.md` | Skriv den utifrån startmallen i AndThens README och kör sedan `/andthen:init seed Review Policy` för att lägga till dess indexrad. |
+| Vad en granskning hoppar över eller lägger till | `docs/REVIEW-POLICY.md` | Skriv den utifrån startmallen för Review Policy i AndThens `plugin/README.md` och kör sedan `/andthen:init seed Review Policy` för att lägga till dess indexrad. |
 | Ditt ärendesystem, och var kraven finns efter en merge | `docs/ISSUE-TRACKER.md` | Kör `/andthen:tracker setup`. Med `Record: repo` behålls `prd.md`, med `Record: tracker` ligger kraven kvar i ärendena. |
 | Om granskningsrapporter committas | `.gitignore` | Ta bort raden för granskningsrapporter som `init` lade till. |
-| Stoppa farliga shell-kommandon | `hooks` i din `settings.json` | Kopiera `block-dangerous-commands.py` från `hooks/` i AndThen-repot och registrera den som en PreToolUse-hook. |
-| Köra en skill utan frågor | själva kommandot | Lägg till `--auto`: öppna beslut blir `ASSUMPTION:`-rader. `clarify` går inte att köra obevakat. |
+| Stoppa farliga shell-kommandon | `hooks` i din `settings.json` | Kopiera `block-dangerous-commands.py` från `extras/hooks/scripts/` i AndThen-repot och registrera den som en PreToolUse-hook. |
+| Köra en skill utan frågor | själva kommandot | Lägg till `--auto` där skillen har den, till exempel `plan`, `exec-plan`, `review`, `ship` och `decide`: öppna beslut blir `ASSUMPTION:`-rader. Bland andra `clarify`, `describe`, `init` och `handoff` går inte att köra obevakat. |
 
 ## Modeller — Vilken modell gör vad
 
@@ -124,8 +124,8 @@ Component: fyra vita kort bredvid varandra (två och två på en surfplatta, sta
 
 | Role | Model | Effort | Used for |
 | - | - | - | - |
-| `oracle` | fable | high | Omdömesarbete som du ger den, till exempel en design eller en andra bedömning, och svåra problem som en annan agent lämnar över för att de ligger över dess nivå. |
-| `implementer` | sonnet | high | En medelstor eller stor, avgränsad arbetsuppgift: bygga en story, skriva FIS:en för en story i en plan eller göra research som väger källor mot varandra. |
+| `oracle` | fable | high | Omdömesarbete som du ger den, till exempel en design eller en andra bedömning, svåra problem som en annan agent lämnar över för att de ligger över dess nivå, och en andra bedömning per körning där en skill ber om den: `decide` för sina envägsdörrar och `plan` för en plan med flera stories. |
+| `implementer` | opus | high | En medelstor eller stor, avgränsad arbetsuppgift: bygga en story, skriva FIS:en för en story i en plan eller göra research som väger källor mot varandra. |
 | `reviewer` | opus | medium | Alla granskningar, oavsett vad som granskas, med fynd och ett utlåtande som resultat. |
 | `worker` | haiku | high | Små, väldefinierade deluppgifter: uppslag, genomsökningar och mekaniska ändringar. |
 
@@ -137,8 +137,8 @@ Component: numrerade vita kort (01–05), som stegen på fliken Installation, d�
    Command: `ls ~/.claude/agents .claude/agents`
 2. **Hämta filerna: låt `init` erbjuda dem.** Kör `init` igen. I ett projekt som redan är installerat kompletterar den bara det som saknas, behåller allt du har och erbjuder rollagenterna bland sina tillval. Välj projektnivå för att dela låsningarna med teamet, eller användarnivå för att bara använda dem själv.
    Command: `/andthen:init`
-3. **Eller kopiera mallarna själv.** De följer med pluginet. Kommandot kopierar alla fyra till projektet och körs från `todo-app/` i Git Bash:
-   Command: `mkdir -p .claude/agents && cp ~/.claude/plugins/cache/andthen/andthen/{andthen_version}/skills/init/templates/agents/claude/*.md .claude/agents/`
+3. **Eller kopiera mallarna själv.** De följer med pluginet, i en mapp som heter som den installerade versionen: den står den första `*` för. Kommandot kopierar alla fyra till projektet och körs från `todo-app/` i Git Bash:
+   Command: `mkdir -p .claude/agents && cp ~/.claude/plugins/cache/andthen/andthen/*/skills/init/templates/agents/claude/*.md .claude/agents/`
 4. **Ändra en låsning.** Öppna rollens fil, till exempel `.claude/agents/reviewer.md`, och ändra `model` och `effort` i frontmattern. Låt `name` vara som det är: en skill frågar efter rollen med det namnet.
 5. **Starta en ny session i `todo-app/`.** Agentdefinitioner laddas när en session startar, och projektets agenter gäller bara sessioner som startas i `todo-app/`, där dess `.claude/agents/` ligger.
 

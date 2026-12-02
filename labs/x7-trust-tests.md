@@ -6,7 +6,7 @@
 
 **What you have at the end:** your story proofs graded *protects the behavior* or *does not*, a bug reproduced by a failing test and then fixed at its cause, and optionally `docs/TESTING-STRATEGY.md`.
 
-> **Skills:** `triage`, `testing` (`--mode prove-it`, `--mode strategy`) · Playbook background: §11.
+> **Skills:** `triage`, `testing` (`--mode prove-it`, `--mode strategy`) · Playbook background: the guide *Review and checks*.
 
 ## When to pull it
 

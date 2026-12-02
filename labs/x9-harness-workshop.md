@@ -29,7 +29,7 @@ Claude Code's own rule of thumb for what to build ([Extend Claude Code](https://
 | Something must happen every time, without anyone asking | A hook |
 | A second repo needs the same set | A plugin |
 
-Claude Code's trigger for a `CLAUDE.md` line is two misses. The Playbook (§14, "Where a learning goes") captures a learning on the third repetition and asks first whether a sensor, a workflow step, a skill or a doc could carry it.
+Claude Code's trigger for a `CLAUDE.md` line is two misses. The playbook captures a learning on the third repetition (its tech deck), and asks first whether a sensor, a workflow step, a skill or a doc could carry it (guide *Learn from errors*, "Put the fix where it can take effect").
 
 ## Input
 

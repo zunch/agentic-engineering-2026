@@ -38,7 +38,18 @@ Five gates, each approved by your facilitator against the **files**, not the run
 | **C4 – PR opened** | `review --fix` came back `PASS` on every lens (or `FAIL` marked `**Remediated**:` with every finding behind it resolved), with no open CRITICAL or HIGH finding, every scenario traces to a run proof, and `ship` opened a PR whose text gives the proof per story and the door type. |
 | **C5 – Closed** | The case repo has all its PRs, your demo has shown the six things your facilitator looks for, your friction log names one concrete next change to your harness, and your sizing log is complete. |
 
-Day 1 ends with the case start: your team creates its case repo and repeats F1 there, so `check` is green. Day 2 is the case day. It opens with `clarify` on the brief, C1 and the first presentation, then aims for a first pull request through C2 to C4. From the first morning your facilitator shows the six things they look for in your final demo. No points, no grades: it is a conversation, so nobody aims at the wrong target. The case kit (the brief template, setup checklist for your team's repo, friction and sizing log template, and gate board) is coming in `case-kit/`.
+Day 1 ends with the case start: your team creates its case repo and repeats F1 there, so `check` is green. Day 2 is the case day. It opens with `clarify` on the brief, C1 and the first presentation, then aims for a first pull request through C2 to C4. From the first morning your facilitator shows the six things they look for in your final demo. No points, no grades: it is a conversation, so nobody aims at the wrong target. 
+
+**Friction and sizing logs are GitHub issues in your case repo**, one issue per row, so they stay out of the working tree and out of the agent's context. Copy [`.github/ISSUE_TEMPLATE/`](../.github/ISSUE_TEMPLATE/) from this repo into your case repo and create the two labels once:
+
+```bash
+gh label create friction --description "A row in the friction log" --color D93F0B
+gh label create sizing --description "A row in the sizing log" --color 0E8A16
+```
+
+A friction row is written the moment you correct the agent or the workflow gets in your way, as in the foundation. A sizing row is one per piece of work: the size you chose, and afterwards whether it was right, too much or too little. At every presentation your team reads one friction row aloud and says where its fix belongs.
+
+The rest of the case kit (the brief template, setup checklist for your team's repo and gate board) is coming in `case-kit/`.
 
 ## 3. Exercise catalog
 

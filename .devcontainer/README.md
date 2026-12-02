@@ -34,9 +34,25 @@ gh codespace create -R <your-account>/agentic-engineering-2026 -b main --machine
 
 **Docker on your own machine:** open the repo in VS Code and run **Dev Containers: Reopen in Container**. The Claude app connection below works only with Codespaces, because this container does not publish its SSH port to your machine.
 
+## Sign in inside the container
+
+The container starts signed out of Claude. In its terminal (VS Code, the codespace in your browser, or `gh codespace ssh`), run:
+
+```bash
+claude auth login
+```
+
+In a local container, sign in to `gh` too. A codespace does this for you with its own token, and `ship` needs it to open your pull request:
+
+```bash
+gh auth login
+```
+
+Then run `uv run check.py` from the repo root. It should end with `GREEN`.
+
 ## Connect the Claude app (Codespaces)
 
-The Claude Code tab in the desktop app can run its sessions inside your codespace over SSH. You don't sign in to Claude in the container for this, because the app passes its own sign-in to each session.
+The Claude Code tab in the desktop app can run its sessions inside your codespace over SSH. The app passes its own sign-in to each session, so its sessions work without the container's. Sign in there anyway, as above: `check.py`, Studio's AI actions and Remote Control use the container's sign-in.
 
 On Windows you need the Claude app from Claude's download page, not the Microsoft Store. Run the commands below in PowerShell. `ssh -V` should show OpenSSH 9.4 or later. With an older version the app uses a built-in SSH client with fewer features.
 
@@ -77,16 +93,13 @@ Tested from macOS and from Windows 11 (PowerShell 5.1, OpenSSH 9.5).
 | Browser pane | Not available, so Claude can't open your app or check the UI there |
 | See your running app | Forward the port yourself: `ssh -N -L 8000:localhost:8000 course-codespace`, then open `http://localhost:8000` |
 | File pane | View only. Ask Claude to make the edit |
-| `claude` in the terminal tab | Not signed in. Run `claude auth login` if you want it |
+| `claude` in the terminal tab | Signed in only after `claude auth login` ([Sign in](#sign-in-inside-the-container)) |
 
 ## Follow a session with Remote Control
 
 Remote Control lets you steer a session in the container from your phone or [claude.ai/code](https://claude.ai/code). It needs a Claude subscription, not an API key, and on a Team or Enterprise plan an Owner must have turned it on.
 
-1. Sign in to Claude in the container, in the app's terminal tab or any other terminal there. The sign-in stays in the container until you run `claude auth logout`.
-   ```bash
-   claude auth login
-   ```
+1. [Sign in inside the container](#sign-in-inside-the-container) if you haven't. The sign-in stays there until you run `claude auth logout`.
 2. Start it in `tmux`, so it keeps running when you close the terminal:
    ```bash
    tmux new -As rc claude remote-control
@@ -96,7 +109,7 @@ Remote Control lets you steer a session in the container from your phone or [cla
 
 ## AndThen Studio
 
-[AndThen Studio](https://github.com/IT-HUSET/andthen-studio-releases) shows a project's AndThen artifacts in your browser: plans as a board, FIS and review reports, PRDs, and walkthroughs of a pull request. Pages update as files and git change. Start it from the project root, `todo-app/` in the foundation lab:
+[AndThen Studio](https://github.com/IT-HUSET/homebrew-andthen-studio) shows a project's AndThen artifacts in your browser: plans as a board, FIS and review reports, PRDs, and walkthroughs of a pull request. Pages update as files and git change. Start it from the project root, `todo-app/` in the foundation lab:
 
 ```bash
 cd todo-app && andthen_studio --no-open
@@ -108,7 +121,7 @@ It listens on port 7420 inside the container, or the next free port up to 7429 i
 ssh -N -L 7420:localhost:7420 course-codespace
 ```
 
-Its AI actions (Explain, Send notes, Produce walkthrough) need Claude Code or Codex signed in inside the container, for example `claude auth login`. Without that, Studio starts with them off and says so. To update, run the install line from `setup.sh` again.
+Its AI actions (Explain, Send notes, Produce walkthrough) run Claude Code or Codex inside the container. Studio turns them on because the container has both, but a run fails with `Not logged in` until you [sign in there](#sign-in-inside-the-container). To update, run the install line from `setup.sh` again.
 
 ## Stopped codespaces, and ones that won't stop
 

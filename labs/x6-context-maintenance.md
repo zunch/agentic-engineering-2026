@@ -6,7 +6,7 @@
 
 **What you have at the end:** an Index that routes to real files, `docs/ARCHITECTURE.md` and an architecture model, discovered requirements a person has confirmed, `docs/LEARNINGS.md` and `docs/DECISIONS.md` in use, a handoff a fresh session resumed from, and one story's code cleaned up with its behavior unchanged.
 
-> **Skills:** `describe --model`, `init` (depth), `handoff`, `simplify-code`, and the `Learnings` and `Decisions` documents · Playbook background: §10 and §14.
+> **Skills:** `describe --model`, `init` (depth), `handoff`, `simplify-code`, and the `Learnings` and `Decisions` documents · Playbook background: the guides *Architecture and context* and *Learn from errors*.
 
 ## When to pull it
 

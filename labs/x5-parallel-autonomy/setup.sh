@@ -1,20 +1,22 @@
 #!/usr/bin/env bash
 # Prepares the workload for the two "Going further" deepenings of X5. Run it in the dev container.
-#   SOL=<workload folder> ./setup.sh work   builds $X5/work as its own repo with the plan committed
-#   ./setup.sh tag                          checks that S01 and S02 are done and tags x5-start
-#   ./setup.sh clones                       makes three clones of the tag: x5-a1, x5-b1, x5-c1
+#   ./setup.sh work     builds $X5/work as its own repo with the plan from workload/ committed
+#   ./setup.sh tag      checks that S01 and S02 are done and tags x5-start
+#   ./setup.sh clones   makes three clones of the tag: x5-a1, x5-b1, x5-c1
 # Between work and tag, S01 and S02 are run in $X5/work (see the lab, "Who holds the plan?").
-# The unattended-pipeline deepening needs only work. To do both, build a second workload: X5=$HOME/x5-pipeline SOL=... ./setup.sh work
+# The unattended-pipeline deepening needs only work. To do both, build a second workload: X5=$HOME/x5-pipeline ./setup.sh work
 set -euo pipefail
 unset UV_PROJECT_ENVIRONMENT   # the dev container sets it to one shared venv; each clone needs its own
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 X5=${X5:-$HOME/x5}
+SOL=${SOL:-$HERE/workload}
+REPO=${REPO:-$(git -C "$HERE" rev-parse --show-toplevel)}
 D=docs/specs/let-people-share-their-lists
 
 work() {
-  : "${SOL:?SOL must point to the workload folder your facilitator hands out}"
   mkdir -p "$X5/results" "$X5/work"
   # empty project root: todo-app/ becomes its own repo, so the docs/ paths in the plan resolve
-  git -C "${REPO:-/workspaces/agentic-engineering-2026}" archive HEAD todo-app | tar -x -C "$X5/work" --strip-components=1
+  git -C "$REPO" archive HEAD todo-app | tar -x -C "$X5/work" --strip-components=1
   cd "$X5/work"
   git init -q -b main && git add -A && git commit -q -m "todo-app baseline"
   git switch -q -c feat/shared-lists
@@ -61,5 +63,5 @@ case "${1:-}" in
   work) work ;;
   tag) tag ;;
   clones) clones ;;
-  *) echo "Usage: SOL=<workload folder> $0 work | $0 tag | $0 clones" >&2; exit 1 ;;
+  *) echo "Usage: $0 work | $0 tag | $0 clones" >&2; exit 1 ;;
 esac

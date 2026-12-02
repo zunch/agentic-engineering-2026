@@ -11,7 +11,7 @@ Files for the two deepenings in [`../x5-parallel-autonomy.md`](../x5-parallel-au
 | `templates.md` | The guess and the rule | Who holds the plan |
 | `story-pipeline.js` | **Answer key and fallback for form B, not the starting point.** A workflow that reads `plan.json`, computes the waves from `dependsOn`, runs one agent per story (parallel ones in their own worktree, capped by `maxParallel`), merges, runs the test gate and stops on red. Arguments: `planDir`, `maxParallel`, `stopAfter` | Who holds the plan |
 
-`setup.sh work` takes the bundle from `SOL`, the folder your facilitator hands out, and `todo-app/` from this repo (`REPO`, default `/workspaces/agentic-engineering-2026`). The folder holds `f2-shared-lists-prd.md`, `f3-shared-lists-adr.md`, `f3-shared-lists-glossary.md` and `f4-shared-lists-whole-prd/` (`plan.json` and five FIS files). `work` overwrites `.claude/settings.json`, so run it before you copy `settings.json` in.
+`setup.sh work` takes the bundle from `workload/` and `todo-app/` from this repo: `f2-shared-lists-prd.md`, `f3-shared-lists-adr.md`, `f3-shared-lists-glossary.md` and `f4-shared-lists-whole-prd/` (`plan.json` and five FIS files). `SOL` and `REPO` override the two paths. `work` overwrites `.claude/settings.json`, so run it before you copy `settings.json` in.
 
 <details>
 <summary>What was checked, and what was not</summary>

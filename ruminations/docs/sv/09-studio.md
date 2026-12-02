@@ -20,12 +20,12 @@ AndThen lämnar sitt arbete i filer: PRD:n, ADR:er, plan.json, FIS:en och gransk
 Component: under ingressen fyra fakta som små chips med etikett, sedan två länkknappar: den första fylld, den andra med bara kontur.
 
 - Körs på: bara din dator, `http://127.0.0.1:7420`
-- Läser: artefakterna från AndThen `1.0.0-rc.6` och senare
-- Skärm: webbläsare på dator, ingen mobillayout
-- Status: privat repo, före 1.0
+- Läser: artefakterna från AndThen `1.4.1`
+- Skärm: webbläsare på dator, smala fönster fungerar också
+- Status: före 1.0, publika binärfiler, privat källkod
 
 Button: Installera Studio på fliken Installation → (setup)
-Button: AndThen Studio på GitHub → (https://github.com/IT-HUSET/andthen-studio)
+Button: Studios releaser på GitHub → (https://github.com/IT-HUSET/homebrew-andthen-studio)
 
 ## Starta Studio – En egen terminal
 
@@ -49,6 +49,7 @@ Component: en tabell med tre kolumner. Vyns namn i fetstil, sedan vad vyn visar,
 | **Project home** | Alla artefakter som Studio har hittat, grupperade efter typ: projektdokument, ADR:er, krav, granskningsrapporter, modeller och tavlor, och dessutom git-worktrees. Sidofältet länkar till de dokument som Index nämner. | F1 |
 | **Reader** | PRD:er, ADR:er, ordlistan och annan markdown, med en lista över avsnitten och avsnitt som går att länka till. | F2, F3 |
 | **Plan board** | En plans stories som statuskolumner, med beroenden och hur långt uppgifterna har kommit. En story öppnar sin FIS och diffen för sina ändringar, som Studio hittar via storyns commit-trailers, dess branch eller ändringar som inte är committade. | F4, F5 |
+| **Decision inbox** | Valen som agenterna gjorde utan att fråga dig och besluten som behöver dig, hämtade ur planens filer och pull requesten, vart och ett med en länk till sitt avsnitt. Markera en post som sedd så försvinner den ur räkningen. | F5, F7 |
 | **Review report** | En granskningsrapport med lins, granskningsobjekt, utlåtande, fyndindex, täckningsmatris och `## Remediation Status`. | F6 |
 | **Walkthroughs** | En guidad genomgång som en agent har skrivit av en pull request eller ett git-intervall, till exempel `main...feat/shared-lists`. Den har fokuspunkter för granskaren och en ”reviewed”-markering per fil. | F7 |
 | **Notes** | Anteckningar som du fäster vid ett avsnitt i vilken vy som helst. Kopiera dem som markdown eller skicka dem till en agent. | F2–F4 |
@@ -90,7 +91,7 @@ Studio kräver Claude Code `2.1.273` eller senare, eller Codex `0.154.0` eller s
 
 Summary: Är min version aktuell?
 
-`andthen_studio --version` skriver ut den installerade releasen. Studio letar aldrig själv efter uppdateringar: jämför med releasesidan och kör installationskommandot igen för att uppdatera.
+`andthen_studio --version` skriver ut den installerade releasen, och vid start säger Studio till när en nyare finns. Uppdatera genom att köra installationskommandot igen, eller med `brew upgrade andthen-studio` eller `scoop update andthen-studio` om du installerade så.
 
 ## Vart du går härnäst
 

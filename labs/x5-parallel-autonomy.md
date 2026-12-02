@@ -130,14 +130,14 @@ The loop ends on the hand-off, never on a verdict or a severity count: a `Note` 
 
 Two deepenings for a team that has run steps 1–7 and wants a harder question answered. Both go **guess, run, keep**: write down what you expect, run it, keep one artifact (a rule, a policy). Claude Code only. Files are in [`x5-parallel-autonomy/`](x5-parallel-autonomy/README.md). Each uses one thing from [X9](x9-harness-workshop.md): H3's routing table (skip that step without X9) and H5's hooks (without X9, use the two example hooks, see step 1 of the pipeline).
 
-**The workload.** Both run on one plan: five stories on `todo-app` for shared lists, S01 → S02 → (S03, S04) → S05, with a PRD, an ADR and a glossary. Your facilitator hands out the folder that holds them. Build it once, in the dev container or locally:
+**The workload.** Both run on one plan: five stories on `todo-app` for shared lists, S01 → S02 → (S03, S04) → S05, with a PRD, an ADR and a glossary, in [`x5-parallel-autonomy/workload/`](x5-parallel-autonomy/workload/). Build it once, in the dev container or locally:
 
 ```bash
 cd labs/x5-parallel-autonomy
-SOL=<folder from your facilitator> ./setup.sh work    # builds $HOME/x5/work on feat/shared-lists, everything committed
+./setup.sh work    # builds $HOME/x5/work on feat/shared-lists, everything committed
 ```
 
-Outside the container, add `REPO=<path to this repo>`. To do both deepenings, build a second workload with `X5=$HOME/x5-pipeline`. Your facilitator may already have prepared the repos below, in which case start at the guess.
+To do both deepenings, build a second workload with `X5=$HOME/x5-pipeline`. Your facilitator may already have prepared the repos below, in which case start at the guess.
 
 ### Who holds the plan?
 
@@ -356,7 +356,7 @@ AndThen's `permissions/README.md` recommends `dontAsk` with an explicit allowlis
    | Run | Usage window, before → after | Wall time | Turns | Interventions | Size (list-price estimate) | Outcome |
    |---|---|---|---|---|---|---|
 
-   Route every denied call and every item on the runs' "not done" lists (Playbook §14) to a sensor, a skill, a rule or nowhere. The **AFK policy** is one page: which story types may run unattended, behind which fence, which review must have run, and who reads what afterwards.
+   Route every denied call and every item on the runs' "not done" lists (playbook guide *Learn from errors*) to a sensor, a skill, a rule or nowhere. The **AFK policy** is one page: which story types may run unattended, behind which fence, which review must have run, and who reads what afterwards.
 
 **Verify.**
 

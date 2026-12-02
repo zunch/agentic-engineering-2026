@@ -20,12 +20,12 @@ AndThen leaves its work in files: the PRD, ADRs, plan.json, the FIS, review repo
 Component: under the lead, four facts as small labelled chips, then two link buttons: the first filled, the second outlined.
 
 - Runs on: your machine only, `http://127.0.0.1:7420`
-- Reads: the artifacts of AndThen `1.0.0-rc.6` and later
-- Screen: desktop browsers, no phone layout
-- Status: private repository, pre-1.0
+- Reads: the artifacts of AndThen `1.4.1`
+- Screen: desktop browsers; narrow windows reflow
+- Status: pre-1.0, public binaries, private source
 
 Button: Install it in the Setup tab → (setup)
-Button: AndThen Studio on GitHub → (https://github.com/IT-HUSET/andthen-studio)
+Button: Studio releases on GitHub → (https://github.com/IT-HUSET/homebrew-andthen-studio)
 
 ## Start it — One terminal of its own
 
@@ -49,6 +49,7 @@ Component: a table with three columns. The view name in bold, then what it shows
 | **Project home** | Every artifact Studio found, grouped by type: project documents, ADRs, requirements, review reports, models and boards, plus the git worktrees. The sidebar links the documents the Index names. | F1 |
 | **Reader** | PRDs, ADRs, the glossary and other markdown, with a section list and linkable sections. | F2, F3 |
 | **Plan board** | One plan's stories as status columns, with their dependencies and task progress. A story opens its FIS and the diff of its changes, found through its commit trailers, its branch or uncommitted work. | F4, F5 |
+| **Decision inbox** | The choices agents made without asking you, and the decisions that need you, gathered from the plan's files and the pull request, each linked to its section. Mark an entry seen to take it off the count. | F5, F7 |
 | **Review report** | A review report with its lens, target, verdict, finding index, coverage matrix and `## Remediation Status`. | F6 |
 | **Walkthroughs** | A guided tour of a pull request or a git range such as `main...feat/shared-lists`, written by an agent, with focus points for the reviewer and a "reviewed" mark per file. | F7 |
 | **Notes** | Remarks you attach to a section of any view. Copy them as markdown, or send them to an agent. | F2–F4 |
@@ -90,7 +91,7 @@ Studio needs Claude Code `2.1.273` or later, or Codex `0.154.0` or later, on the
 
 Summary: Is my version current?
 
-`andthen_studio --version` prints the installed release. Studio never checks for updates itself: compare with the releases page, and run the install command again to update.
+`andthen_studio --version` prints the installed release, and at startup Studio says when a newer one exists. To update, run the install command again, or `brew upgrade andthen-studio` or `scoop update andthen-studio` if you installed that way.
 
 ## Next
 
