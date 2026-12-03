@@ -3,14 +3,12 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.database import SessionLocal, Todo, TodoList, User, init_db
 from app.routes import auth, pages, shares, todo_lists, todos
-from app.utils import format_date, format_date_input, is_due_today, is_overdue
 
 templates = Jinja2Templates(directory="src/app/templates")
 

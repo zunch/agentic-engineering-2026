@@ -321,15 +321,13 @@ document.body.addEventListener('htmx:responseError', (evt) => {
 document.body.addEventListener('htmx:afterSwap', (evt) => {
     // Update active list in sidebar after navigation
     if (evt.detail.target.id === 'main-content') {
-        // Get list ID from URL
         const match = window.location.pathname.match(/\/app\/lists\/(.+)/);
         if (match) {
             const listId = match[1];
-            // Remove active from all, own and shared entries alike
+            // Shared entries are .list-item too, so this clears them as well
             document.querySelectorAll('.list-item.active').forEach(el => {
                 el.classList.remove('active');
             });
-            // Add active to current
             const currentList = document.getElementById(`list-${listId}`)
                 || document.getElementById(`shared-list-${listId}`);
             if (currentList) {

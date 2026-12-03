@@ -2,8 +2,6 @@
 
 import re
 
-import pytest
-
 from app.core.deps import create_session
 from app.database import Todo, TodoList, User
 
@@ -12,7 +10,7 @@ class TestUserJourneys:
     """Full user journey integration tests."""
 
     def test_register_create_list_add_todo_logout_login_verify(self, client, db_session):
-        """Test complete user journey: register -> add list -> add todo -> logout -> login -> verify."""
+        """Test user journey: register -> add list -> add todo -> logout -> login -> verify."""
         # Register
         response = client.post(
             "/auth/register",
