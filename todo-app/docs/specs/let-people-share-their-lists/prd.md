@@ -1,6 +1,7 @@
 # Product Requirements Document: Share a List (view-only)
 
 > **Source**: inline:sha256:95083c2c0484
+> **Shipped**: 2026-12-03T10:01Z
 > **Context**: Foundation lab F2; reverses the 2026-11-09 "Lists are private to their owner" decision in `docs/PRODUCT.md`.
 > **Related Assets**: `docs/PRODUCT.md` (Proportionality, Non-Goals), `docs/UBIQUITOUS_LANGUAGE.md` (Share, Recipient, Revoke, Leave)
 
