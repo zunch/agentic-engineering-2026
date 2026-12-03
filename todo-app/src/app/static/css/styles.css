@@ -120,10 +120,32 @@ body {
     margin: 0;
 }
 
-.sidebar-lists {
+/* Own Lists and Shared with me scroll together, so the section follows the own Lists */
+.sidebar-scroll {
     flex: 1;
     overflow-y: auto;
+}
+
+.sidebar-lists {
     padding: 8px;
+}
+
+.shared-lists {
+    padding: 0 8px 8px;
+}
+
+.shared-lists-heading {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+    margin: 8px 12px;
+}
+
+/* A shared entry has no actions, so its count stays visible on hover */
+.list-item.shared-list-item:hover .list-count {
+    display: inline-block;
 }
 
 /* ==================== LIST ITEMS IN SIDEBAR ==================== */
@@ -637,6 +659,38 @@ sl-button sl-icon[slot="prefix"] {
     justify-content: flex-end;
     gap: 8px;
     margin-top: 16px;
+}
+
+.share-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.share-form .form-group {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.share-recipients-heading {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+}
+
+.share-recipients {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+}
+
+.share-recipient {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.share-recipients-empty {
+    color: var(--color-text-muted);
 }
 
 /* ==================== UTILITIES ==================== */

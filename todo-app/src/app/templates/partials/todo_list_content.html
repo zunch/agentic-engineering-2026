@@ -19,6 +19,13 @@
         </div>
         {% if can_edit %}
         <div class="list-header-actions">
+            <sl-icon-button name="share"
+                            label="Share list"
+                            class="share-list-btn"
+                            hx-get="/api/lists/{{ current_list.id }}/shares"
+                            hx-target="#share-recipients"
+                            hx-swap="innerHTML">
+            </sl-icon-button>
             <sl-icon-button name="pencil"
                             label="Edit list"
                             class="edit-list-header-btn"

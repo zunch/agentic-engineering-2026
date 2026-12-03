@@ -98,9 +98,18 @@
       "dependsOn": [
         "S01"
       ],
-      "status": "pending",
+      "status": "done",
       "fis": "s02-share-by-email-and-shared-with-me.md",
-      "completedTaskIds": [],
+      "completedTaskIds": [
+        "TI01",
+        "TI02",
+        "TI03",
+        "TI04",
+        "TI05",
+        "TI06",
+        "TI07",
+        "TI08"
+      ],
       "scope": "Completes the main flow end to end: the Owner opens a share dialog from the List header, shares by exact email with every FR1 outcome, and sees the List's Recipients listed by email; the Recipient finds the List in a \"Shared with me\" sidebar section and opens it read-only. The section, fed by the access helper `get_shared_lists`, stays out of Reorder.",
       "sourceRefs": [
         "docs/specs/let-people-share-their-lists/prd.md#fr1-share-a-list-by-email",
@@ -114,7 +123,11 @@
         "docs/adrs/ADR-002-list-access-helpers.md",
         "docs/adrs/ADR-003-refusals-answer-404.md"
       ],
-      "sequencing": "Covers FR4 only as far as listing Recipients in the dialog; Revoke is S03."
+      "sequencing": "Covers FR4 only as far as listing Recipients in the dialog; Revoke is S03.",
+      "verified": {
+        "at": "2026-12-03T09:20Z",
+        "summary": "uv run pytest -q -> exit=0, 120 passed in 1.49s"
+      }
     },
     {
       "id": "S03",

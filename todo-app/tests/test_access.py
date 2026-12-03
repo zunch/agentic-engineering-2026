@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 import pytest
 from sqlalchemy.exc import IntegrityError
 
-from app.core.access import get_owned_list, get_viewable_list
+from app.core.access import get_owned_list, get_shared_lists, get_viewable_list
 from app.core.deps import create_session
 from app.database import ListShare, Todo, TodoList, User
 from app.utils import format_date
@@ -135,6 +135,45 @@ class TestAccessHelpers:
         assert get_owned_list(db_session, test_list.id, stranger.id) is None
         assert get_viewable_list(db_session, "no-such-list", test_user.id) is None
         assert get_owned_list(db_session, "no-such-list", test_user.id) is None
+
+
+class TestSharedLists:
+    """Tests for get_shared_lists, which feeds Shared with me."""
+
+    def test_recipient_gets_shared_lists_oldest_share_first(
+        self, db_session, test_user, test_list, recipient_user
+    ):
+        """A Recipient gets only the Lists shared with them, oldest Share first."""
+        other = User(email="other@example.com", password="otherpass")
+        db_session.add(other)
+        db_session.commit()
+        newer = TodoList(user_id=test_user.id, name="Newer", position=1)
+        own = TodoList(user_id=recipient_user.id, name="Own", position=0)
+        not_mine = TodoList(user_id=test_user.id, name="Not mine", position=2)
+        db_session.add_all([newer, own, not_mine])
+        db_session.commit()
+        first_share = (
+            db_session.query(ListShare).filter(ListShare.list_id == test_list.id).one()
+        )
+        first_share.created_at = datetime(2026, 1, 1)
+        jan = [datetime(2026, 1, day) for day in (2, 3)]
+        db_session.add_all(
+            [
+                ListShare(list_id=newer.id, user_id=recipient_user.id, created_at=jan[1]),
+                ListShare(list_id=not_mine.id, user_id=other.id, created_at=jan[0]),
+                # SQLite does not enforce the foreign key, so a Share can outlive its List row.
+                ListShare(list_id="gone-list", user_id=recipient_user.id, created_at=jan[0]),
+            ]
+        )
+        db_session.commit()
+
+        shared = get_shared_lists(db_session, recipient_user.id)
+
+        assert [list_obj.name for list_obj in shared] == ["Test List", "Newer"]
+
+    def test_user_with_no_shares_gets_empty_list(self, db_session, test_user, test_list):
+        """A User with no Shares gets an empty list, even for their own Lists."""
+        assert get_shared_lists(db_session, test_user.id) == []
 
 
 class TestRecipientReading:

@@ -27,3 +27,14 @@ def get_owned_list(db: Session, list_id: str, user_id: str) -> TodoList | None:
         .filter(TodoList.id == list_id, TodoList.user_id == user_id)
         .first()
     )
+
+
+def get_shared_lists(db: Session, user_id: str) -> list[TodoList]:
+    """Return the Lists shared with the User, oldest Share first."""
+    return (
+        db.query(TodoList)
+        .join(ListShare, ListShare.list_id == TodoList.id)
+        .filter(ListShare.user_id == user_id)
+        .order_by(ListShare.created_at)
+        .all()
+    )
