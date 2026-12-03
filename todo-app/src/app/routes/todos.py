@@ -31,6 +31,14 @@ def _get_list_todo_count(db: Session, list_id: str) -> int:
     ).scalar()
 
 
+def _get_owned_todo(db: Session, todo_id: str, user_id: str) -> Todo | None:
+    """Return the Task only to the Owner of its List, else None, exactly as for a missing Task."""
+    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+    if not todo or not get_owned_list(db, todo.list_id, user_id):
+        return None
+    return todo
+
+
 @router.get("/search", response_class=HTMLResponse)
 async def search_todos(
     request: Request,
@@ -87,7 +95,6 @@ async def create_todo(
             status_code=404,
         )
 
-    # Validate title
     if not title.strip():
         return templates.TemplateResponse(
             request=request,
@@ -102,7 +109,6 @@ async def create_todo(
             context={"error": "Title must be 200 characters or less"},
         )
 
-    # Calculate next position
     max_pos = (
         db.query(func.max(Todo.position))
         .filter(Todo.list_id == list_id)
@@ -110,7 +116,6 @@ async def create_todo(
     )
     new_pos = (max_pos or -1) + 1
 
-    # Create todo
     todo = Todo(
         list_id=list_id,
         title=title.strip(),
@@ -145,17 +150,8 @@ async def get_todo(
 ):
     """Get a single todo item."""
     # Owner-only although it is a read: no template or script calls it (ADR-002, GAP-D10).
-    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+    todo = _get_owned_todo(db, todo_id, user_id)
     if not todo:
-        return templates.TemplateResponse(
-            request=request,
-            name="partials/error.html",
-            context={"error": "Task not found"},
-            status_code=404,
-        )
-
-    list_obj = get_owned_list(db, todo.list_id, user_id)
-    if not list_obj:
         return templates.TemplateResponse(
             request=request,
             name="partials/error.html",
@@ -166,7 +162,7 @@ async def get_todo(
     return templates.TemplateResponse(
         request=request,
         name="partials/todo_item.html",
-        context={"todo": todo, "can_edit": list_obj.user_id == user_id},
+        context={"todo": todo, "can_edit": todo.todo_list.user_id == user_id},
     )
 
 
@@ -182,7 +178,7 @@ async def update_todo(
     db: Session = Depends(get_db),
 ):
     """Update a todo item."""
-    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+    todo = _get_owned_todo(db, todo_id, user_id)
     if not todo:
         return templates.TemplateResponse(
             request=request,
@@ -191,16 +187,6 @@ async def update_todo(
             status_code=404,
         )
 
-    list_obj = get_owned_list(db, todo.list_id, user_id)
-    if not list_obj:
-        return templates.TemplateResponse(
-            request=request,
-            name="partials/error.html",
-            context={"error": "Task not found"},
-            status_code=404,
-        )
-
-    # Validate title
     if not title.strip():
         return templates.TemplateResponse(
             request=request,
@@ -215,15 +201,12 @@ async def update_todo(
             context={"error": "Title must be 200 characters or less"},
         )
 
-    # Validate priority
     if priority not in ("low", "medium", "high"):
         priority = "low"
 
-    # Update fields
     todo.title = title.strip()
     todo.note = note.strip() if note else None
 
-    # Parse due date
     if due_date and due_date.strip():
         try:
             todo.due_date = datetime.strptime(due_date, "%Y-%m-%d")
@@ -239,7 +222,7 @@ async def update_todo(
     return templates.TemplateResponse(
         request=request,
         name="partials/todo_item.html",
-        context={"todo": todo, "can_edit": list_obj.user_id == user_id},
+        context={"todo": todo, "can_edit": todo.todo_list.user_id == user_id},
     )
 
 
@@ -251,7 +234,7 @@ async def toggle_todo(
     db: Session = Depends(get_db),
 ):
     """Toggle todo completion status."""
-    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+    todo = _get_owned_todo(db, todo_id, user_id)
     if not todo:
         return templates.TemplateResponse(
             request=request,
@@ -260,16 +243,6 @@ async def toggle_todo(
             status_code=404,
         )
 
-    list_obj = get_owned_list(db, todo.list_id, user_id)
-    if not list_obj:
-        return templates.TemplateResponse(
-            request=request,
-            name="partials/error.html",
-            context={"error": "Task not found"},
-            status_code=404,
-        )
-
-    # Toggle completion
     todo.is_completed = not todo.is_completed
     todo.completed_at = datetime.now(timezone.utc) if todo.is_completed else None
     db.commit()
@@ -283,9 +256,9 @@ async def toggle_todo(
         name="partials/todo_item_with_oob.html",
         context={
             "todo": todo,
-            "list": list_obj,
+            "list": todo.todo_list,
             "count": count,
-            "can_edit": list_obj.user_id == user_id,
+            "can_edit": todo.todo_list.user_id == user_id,
         },
     )
 
@@ -298,12 +271,8 @@ async def delete_todo(
     db: Session = Depends(get_db),
 ):
     """Delete a todo item."""
-    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+    todo = _get_owned_todo(db, todo_id, user_id)
     if not todo:
-        return Response(status_code=404)
-
-    list_obj = get_owned_list(db, todo.list_id, user_id)
-    if not list_obj:
         return Response(status_code=404)
 
     list_id = todo.list_id
@@ -326,12 +295,8 @@ async def reorder_todo(
     db: Session = Depends(get_db),
 ):
     """Reorder a todo to a new position (drag-drop)."""
-    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+    todo = _get_owned_todo(db, todo_id, user_id)
     if not todo:
-        return Response(status_code=404)
-
-    list_obj = get_owned_list(db, todo.list_id, user_id)
-    if not list_obj:
         return Response(status_code=404)
 
     old_position = todo.position
@@ -340,7 +305,6 @@ async def reorder_todo(
     if old_position == new_position:
         return Response(status_code=200)
 
-    # Get all todos in the list ordered by position
     todos = (
         db.query(Todo)
         .filter(Todo.list_id == todo.list_id)

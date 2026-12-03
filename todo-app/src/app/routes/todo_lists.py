@@ -57,7 +57,6 @@ async def create_list(
     db: Session = Depends(get_db),
 ):
     """Create a new todo list."""
-    # Validate name
     if not name.strip():
         return templates.TemplateResponse(
             request=request,
@@ -79,7 +78,6 @@ async def create_list(
             context={"error": "Color must be a hex color like #3b82f6"},
         )
 
-    # Calculate next position
     max_pos = (
         db.query(func.max(TodoList.position))
         .filter(TodoList.user_id == user_id)
@@ -87,7 +85,6 @@ async def create_list(
     )
     new_pos = (max_pos or -1) + 1
 
-    # Create list
     new_list = TodoList(
         user_id=user_id,
         name=name.strip(),
@@ -99,7 +96,6 @@ async def create_list(
     db.commit()
     db.refresh(new_list)
 
-    # Return list item for sidebar and redirect to the new list
     response = templates.TemplateResponse(
         request=request,
         name="partials/todo_list_item.html",
@@ -167,7 +163,6 @@ async def update_list(
             status_code=404,
         )
 
-    # Validate name
     if not name.strip():
         return templates.TemplateResponse(
             request=request,
@@ -239,7 +234,6 @@ async def reorder_lists(
 
     db.commit()
 
-    # Return updated sidebar lists
     lists = (
         db.query(TodoList)
         .filter(TodoList.user_id == user_id)
@@ -247,7 +241,6 @@ async def reorder_lists(
         .all()
     )
 
-    # Determine active list from referer URL
     referer = request.headers.get("referer", "")
     active_list_id = None
     if "/app/lists/" in referer:

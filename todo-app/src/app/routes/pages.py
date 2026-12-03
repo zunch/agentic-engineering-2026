@@ -124,7 +124,6 @@ async def app_list_page(
     if not user:
         return RedirectResponse(url="/login", status_code=302)
 
-    # Get all lists
     lists = (
         db.query(TodoList)
         .filter(TodoList.user_id == user_id)
@@ -137,7 +136,6 @@ async def app_list_page(
     if not active_list:
         return RedirectResponse(url="/app", status_code=302)
 
-    # Get todos for the active list
     todos = (
         db.query(Todo)
         .filter(Todo.list_id == list_id)
