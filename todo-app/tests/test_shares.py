@@ -565,6 +565,20 @@ class TestLeave:
         assert _share_count(db_session, groceries.id) == 1
         assert db_session.get(TodoList, groceries.id).name == "Groceries"
 
+    def test_leave_ends_only_that_lists_share(self, client, db_session, r2, household):
+        """r2's Leave of an unknown id keeps both Shares; Leaving Chores keeps Groceries."""
+        _log_in(client, r2)
+
+        client.post("/api/lists/no-such-list/leave")
+
+        assert _share_exists(db_session, household.r2_share)
+        assert _share_exists(db_session, household.chores_share)
+
+        client.post(f"/api/lists/{household.chores.id}/leave")
+
+        assert _share_exists(db_session, household.r2_share)
+        assert not _share_exists(db_session, household.chores_share)
+
     def test_owner_cannot_leave(self, client, db_session, test_user, household):
         """The Owner's Leave answers an empty 404 and changes nothing."""
         _log_in(client, test_user)

@@ -136,6 +136,15 @@ class TestAccessHelpers:
         assert get_viewable_list(db_session, "no-such-list", test_user.id) is None
         assert get_owned_list(db_session, "no-such-list", test_user.id) is None
 
+    def test_share_grants_only_its_own_list(
+        self, db_session, test_user, test_list, recipient_user
+    ):
+        """A Recipient of one List gets None for the Owner's other List."""
+        other = TodoList(user_id=test_user.id, name="Other", color="#3b82f6", position=1)
+        db_session.add(other)
+        db_session.commit()
+        assert get_viewable_list(db_session, other.id, recipient_user.id) is None
+
 
 class TestSharedLists:
     """Tests for get_shared_lists, which feeds Shared with me."""
@@ -287,12 +296,18 @@ class TestRecipientRefused:
 class TestNoAccess:
     """Tests that a User without ownership or a Share learns nothing."""
 
-    @pytest.fixture(params=["stranger", "revoked"])
-    def outsider(self, request, client, db_session, test_list):
-        """Log in a stranger, or a former Recipient whose Share was deleted."""
+    @pytest.fixture(params=["stranger", "revoked", "other-list-recipient"])
+    def outsider(self, request, client, db_session, test_user, test_list):
+        """Log in a stranger, a former Recipient, or a Recipient of another List only."""
         user = User(email=f"{request.param}@example.com", password="outsiderpass")
         db_session.add(user)
         db_session.commit()
+        if request.param == "other-list-recipient":
+            other = TodoList(user_id=test_user.id, name="Other", color="#3b82f6", position=1)
+            db_session.add(other)
+            db_session.commit()
+            db_session.add(ListShare(list_id=other.id, user_id=user.id))
+            db_session.commit()
         if request.param == "revoked":
             share = ListShare(list_id=test_list.id, user_id=user.id)
             db_session.add(share)

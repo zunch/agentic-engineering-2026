@@ -18,7 +18,7 @@ templates = Jinja2Templates(directory="src/app/templates")
 
 def _render_recipients(
     request: Request, db: Session, list_obj: TodoList, error: str | None = None
-):
+) -> Response:
     """Render the List's Recipients, oldest Share first, with an optional notice above them."""
     # User-first join (ADR-001): a Share whose User row is gone stays invisible.
     recipients = (
@@ -36,7 +36,7 @@ def _render_recipients(
     )
 
 
-def _list_not_found(request: Request):
+def _list_not_found(request: Request) -> Response:
     """Answer a missing or refused List (ADR-003)."""
     return templates.TemplateResponse(
         request=request,

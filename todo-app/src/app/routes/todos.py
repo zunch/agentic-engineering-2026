@@ -263,7 +263,7 @@ async def toggle_todo(
     )
 
 
-@router.delete("/{todo_id}")
+@router.delete("/{todo_id}", response_class=HTMLResponse)
 async def delete_todo(
     request: Request,
     todo_id: str,
