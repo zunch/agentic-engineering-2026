@@ -1,9 +1,9 @@
-"""Share routes: the Owner shares a List by email and sees its Recipients (ADR-001..003)."""
+"""Share routes: Share a List, list and Revoke its Recipients, and Leave it (ADR-001..003)."""
 
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, Response
 from fastapi.templating import Jinja2Templates
 from pydantic import EmailStr
 from sqlalchemy.orm import Session
@@ -32,7 +32,7 @@ def _render_recipients(
     return templates.TemplateResponse(
         request=request,
         name="partials/share_recipients.html",
-        context={"recipients": recipients, "error": error},
+        context={"list_id": list_obj.id, "recipients": recipients, "error": error},
     )
 
 
@@ -96,3 +96,56 @@ async def create_share(
     db.add(ListShare(list_id=list_obj.id, user_id=recipient.id))
     db.commit()
     return _render_recipients(request, db, list_obj)
+
+
+@router.delete("/{list_id}/shares/{share_id}", response_class=HTMLResponse)
+async def revoke_share(
+    request: Request,
+    list_id: str,
+    share_id: str,
+    user_id: Annotated[str, Depends(get_current_user_id)],
+    db: Session = Depends(get_db),
+):
+    """Revoke one Recipient's Share and answer the List's current Recipients."""
+    list_obj = get_owned_list(db, list_id, user_id)
+    if not list_obj:
+        return Response(status_code=404)
+
+    # Filtered on the List too, so an Owner cannot end another List's Share (ADR-002).
+    # A Share already gone still answers 200, so a second tab shows no error (ADR-003).
+    share = (
+        db.query(ListShare)
+        .filter(ListShare.id == share_id, ListShare.list_id == list_obj.id)
+        .first()
+    )
+    if share:
+        db.delete(share)
+        db.commit()
+    return _render_recipients(request, db, list_obj)
+
+
+@router.post("/{list_id}/leave")
+async def leave_list(
+    list_id: str,
+    user_id: Annotated[str, Depends(get_current_user_id)],
+    db: Session = Depends(get_db),
+):
+    """End the caller's own Share of the List; the Owner cannot Leave (ADR-003)."""
+    if get_owned_list(db, list_id, user_id):
+        return Response(status_code=404)
+
+    share = (
+        db.query(ListShare)
+        .filter(ListShare.list_id == list_id, ListShare.user_id == user_id)
+        .first()
+    )
+    if share:
+        db.delete(share)
+        db.commit()
+
+    # A refresh, not HX-Redirect: only a Recipient who had this List open lands on /app,
+    # through the List page's redirect once access is gone (FR5). Answered whether or not a
+    # Share or List existed, so it reveals nothing.
+    response = Response(status_code=200)
+    response.headers["HX-Refresh"] = "true"
+    return response

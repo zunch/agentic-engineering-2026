@@ -1,9 +1,12 @@
+{# Rendered only for the caller's own Lists, so the Share count stays Owner-only (ADR-002) #}
+{% set share_count = list.shares | length %}
 <div class="list-item {% if active_list and active_list.id == list.id %}active{% endif %}"
      id="list-{{ list.id }}"
      data-list-id="{{ list.id }}"
      data-list-name="{{ list.name | e }}"
      data-list-description="{{ (list.description or '') | e }}"
      data-list-color="{{ list.color }}"
+     {% if share_count %}data-list-share-warning="This list is shared with {{ share_count }} {{ 'person' if share_count == 1 else 'people' }}; they will lose access"{% endif %}
      hx-get="/api/lists/{{ list.id }}"
      hx-target="#main-content"
      hx-swap="innerHTML"

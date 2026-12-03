@@ -154,7 +154,11 @@ function confirmDeleteList(id, name) {
     const dialog = document.getElementById('delete-confirm-dialog');
     const message = document.getElementById('delete-confirm-message');
 
-    message.textContent = `Are you sure you want to delete "${name}"? All todos in this list will also be deleted.`;
+    // The Owner's sidebar entry carries the Share count as of its last render, from either opening
+    const warning = document.getElementById(`list-${id}`)?.dataset.listShareWarning;
+
+    message.textContent = `Are you sure you want to delete "${name}"? All todos in this list will also be deleted.`
+        + (warning ? ` ${warning}.` : '');
 
     pendingDelete = {
         type: 'list',

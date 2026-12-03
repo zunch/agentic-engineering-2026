@@ -14,6 +14,20 @@
             <span class="list-description">{{ shared.user.email }}</span>
         </div>
         <span class="list-count">{{ shared.todos | selectattr('is_completed', 'false') | list | length }}</span>
+        <div class="list-actions">
+            {# consume keeps the entry's own hx-get from opening the List; the target and
+               push-url override what the control would inherit from the entry #}
+            <sl-icon-button name="box-arrow-left"
+                            label="Leave list"
+                            class="leave-list-btn"
+                            hx-post="/api/lists/{{ shared.id }}/leave"
+                            hx-trigger="click consume"
+                            hx-confirm="Leave this shared list? You will lose access until its owner shares it again."
+                            hx-target="this"
+                            hx-swap="none"
+                            hx-push-url="false">
+            </sl-icon-button>
+        </div>
     </div>
     {% endfor %}
 </section>

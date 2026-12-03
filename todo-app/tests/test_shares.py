@@ -1,8 +1,9 @@
-"""Tests for sharing a List by email, the share dialog, and Shared with me."""
+"""Tests for sharing a List by email, the share dialog, Shared with me, Revoke and Leave."""
 
 import re
 import time
 from datetime import datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 
@@ -393,3 +394,278 @@ class TestSharedWithMe:
         assert response.status_code == 200
         assert response.content.count(b'id="shared-list-') == 10
         assert elapsed < 0.3
+
+
+LEAVE_CONFIRM = b"hx-confirm="
+SHARE_WARNING = b"they will lose access"
+
+
+def _share_exists(db_session, share: ListShare) -> bool:
+    """Tell whether the Share is still stored."""
+    db_session.expire_all()
+    return db_session.query(ListShare).filter(ListShare.id == share.id).count() == 1
+
+
+def _list_header(content: bytes) -> bytes:
+    """Return the List header of a List page or fragment."""
+    start = content.index(b'class="list-header"')
+    return content[start : content.index(b'class="search-bar"', start)]
+
+
+@pytest.fixture
+def r1(db_session):
+    """A Recipient of the household."""
+    return _user(db_session, "r1@example.com")
+
+
+@pytest.fixture
+def r2(db_session):
+    """A second Recipient of the household."""
+    return _user(db_session, "r2@example.com")
+
+
+@pytest.fixture
+def stranger(db_session):
+    """A registered User with no Share."""
+    return _user(db_session, "stranger@example.com")
+
+
+@pytest.fixture
+def household(db_session, test_user, r1, r2):
+    """test_user's Groceries shared with r1 and r2, and Chores shared with r2."""
+    groceries = _list(db_session, test_user, "Groceries")
+    chores = _list(db_session, test_user, "Chores", position=1)
+    db_session.add(Todo(list_id=groceries.id, title="Milk", position=0))
+    db_session.commit()
+    return SimpleNamespace(
+        groceries=groceries,
+        chores=chores,
+        r1_share=_share(db_session, groceries, r1, datetime(2026, 1, 1)),
+        r2_share=_share(db_session, groceries, r2, datetime(2026, 1, 2)),
+        chores_share=_share(db_session, chores, r2, datetime(2026, 1, 3)),
+    )
+
+
+class TestRevoke:
+    """Tests for DELETE /api/lists/{id}/shares/{share_id}."""
+
+    def test_owner_revokes_one_recipient(self, client, db_session, test_user, household):
+        """Revoking r1 answers the Recipient list without r1, and only r1's Share goes."""
+        _log_in(client, test_user)
+
+        response = client.delete(
+            f"/api/lists/{household.groceries.id}/shares/{household.r1_share.id}"
+        )
+
+        assert response.status_code == 200
+        assert b"r2@example.com" in response.content
+        assert b"r1@example.com" not in response.content
+        assert not _share_exists(db_session, household.r1_share)
+        assert _share_exists(db_session, household.r2_share)
+
+    def test_revoked_recipient_loses_list_on_next_load(
+        self, client, test_user, r1, household
+    ):
+        """After the Revoke, r1's /app omits Groceries, its page redirects, its fragment 404s."""
+        groceries = household.groceries
+        _log_in(client, r1)
+        assert f"shared-list-{groceries.id}".encode() in client.get("/app").content
+        _log_in(client, test_user)
+        client.delete(f"/api/lists/{groceries.id}/shares/{household.r1_share.id}")
+        _log_in(client, r1)
+
+        app = client.get("/app")
+        page = client.get(f"/app/lists/{groceries.id}", follow_redirects=False)
+        fragment = client.get(f"/api/lists/{groceries.id}")
+
+        assert app.status_code == 200
+        assert b"Groceries" not in app.content
+        assert page.status_code == 302
+        assert page.headers["location"] == "/app"
+        assert fragment.status_code == 404
+        assert LIST_NOT_FOUND in fragment.content
+
+    def test_revoking_gone_share_refreshes_dialog(
+        self, client, db_session, test_user, household
+    ):
+        """A second Revoke, and another List's Share id, answer Groceries' Recipients."""
+        groceries = household.groceries
+        _log_in(client, test_user)
+        client.delete(f"/api/lists/{groceries.id}/shares/{household.r1_share.id}")
+
+        again = client.delete(f"/api/lists/{groceries.id}/shares/{household.r1_share.id}")
+        foreign = client.delete(f"/api/lists/{groceries.id}/shares/{household.chores_share.id}")
+
+        for response in (again, foreign):
+            assert response.status_code == 200
+            assert household.r2_share.id.encode() in response.content
+            assert household.chores_share.id.encode() not in response.content
+            assert b"r1@example.com" not in response.content
+        assert _share_exists(db_session, household.chores_share)
+        assert _share_exists(db_session, household.r2_share)
+
+    def test_non_owners_cannot_revoke(self, client, db_session, r1, r2, stranger, household):
+        """r2, r1 on their own Share, and a stranger each get an empty 404; Shares stay."""
+        url = f"/api/lists/{household.groceries.id}/shares/{household.r1_share.id}"
+        for user in (r2, r1, stranger):
+            _log_in(client, user)
+
+            response = client.delete(url)
+
+            assert response.status_code == 404
+            assert response.content == b""
+        assert _share_exists(db_session, household.r1_share)
+        assert _share_exists(db_session, household.r2_share)
+
+
+class TestLeave:
+    """Tests for POST /api/lists/{id}/leave."""
+
+    def test_recipient_leaves_open_list(self, client, db_session, r1, household):
+        """r1's Leave refreshes the page, ends only r1's Share, and the List page redirects."""
+        groceries = household.groceries
+        _log_in(client, r1)
+
+        response = client.post(f"/api/lists/{groceries.id}/leave")
+
+        assert response.status_code == 200
+        assert response.headers["HX-Refresh"] == "true"
+        assert "HX-Redirect" not in response.headers
+        assert not _share_exists(db_session, household.r1_share)
+        assert _share_exists(db_session, household.r2_share)
+        list_obj = db_session.get(TodoList, groceries.id)
+        assert list_obj.name == "Groceries"
+        assert [todo.title for todo in list_obj.todos] == ["Milk"]
+        page = client.get(f"/app/lists/{groceries.id}", follow_redirects=False)
+        assert page.status_code == 302
+        assert page.headers["location"] == "/app"
+        assert b"Groceries" not in client.get("/app").content
+
+    def test_leaving_gone_share_ends_without_error(
+        self, client, db_session, r1, stranger, household
+    ):
+        """Leave after a Revoke, twice, of an unknown id, and by a stranger each answer 200."""
+        groceries = household.groceries
+        db_session.delete(household.r1_share)
+        db_session.commit()
+        requests = [
+            (r1, groceries.id),
+            (r1, groceries.id),
+            (r1, "no-such-list"),
+            (stranger, groceries.id),
+        ]
+        for user, list_id in requests:
+            _log_in(client, user)
+
+            response = client.post(f"/api/lists/{list_id}/leave")
+
+            assert response.status_code == 200
+            assert response.headers["HX-Refresh"] == "true"
+        assert _share_exists(db_session, household.r2_share)
+        assert _share_count(db_session, groceries.id) == 1
+        assert db_session.get(TodoList, groceries.id).name == "Groceries"
+
+    def test_owner_cannot_leave(self, client, db_session, test_user, household):
+        """The Owner's Leave answers an empty 404 and changes nothing."""
+        _log_in(client, test_user)
+
+        response = client.post(f"/api/lists/{household.groceries.id}/leave")
+
+        assert response.status_code == 404
+        assert response.content == b""
+        assert "HX-Refresh" not in response.headers
+        assert _share_exists(db_session, household.r1_share)
+        assert _share_count(db_session, household.groceries.id) == 2
+
+
+class TestDeleteWarning:
+    """Tests for the Share warning on the Owner's sidebar entry, read by the delete dialog."""
+
+    def test_owner_entries_carry_share_warning(self, client, db_session, test_user, r1, r2):
+        """Each own entry carries its List's Share count; a deleted List takes its Shares."""
+        groceries = _list(db_session, test_user, "Groceries")
+        chores = _list(db_session, test_user, "Chores", position=1)
+        notes = _list(db_session, test_user, "Notes", position=2)
+        _share(db_session, groceries, r1)
+        _share(db_session, groceries, r2)
+        _share(db_session, chores, r1)
+        _log_in(client, test_user)
+
+        page = client.get("/app").content
+
+        assert (
+            b'data-list-share-warning="This list is shared with 2 people; they will lose access"'
+            in _tag(page, f'id="list-{groceries.id}"'.encode())
+        )
+        assert (
+            b'data-list-share-warning="This list is shared with 1 person; they will lose access"'
+            in _tag(page, f'id="list-{chores.id}"'.encode())
+        )
+        assert b"data-list-share-warning" not in _tag(page, f'id="list-{notes.id}"'.encode())
+
+        updated = client.put(
+            f"/api/lists/{groceries.id}", data={"name": "Groceries", "color": "#3b82f6"}
+        )
+
+        assert updated.status_code == 200
+        assert b"This list is shared with 2 people; they will lose access" in updated.content
+
+        _log_in(client, r1)
+        assert SHARE_WARNING not in client.get("/app").content
+
+        _log_in(client, test_user)
+        assert client.delete(f"/api/lists/{groceries.id}").status_code == 200
+        assert _share_count(db_session, groceries.id) == 0
+        _log_in(client, r1)
+        assert f"shared-list-{groceries.id}".encode() not in client.get("/app").content
+
+
+class TestEndShareControls:
+    """Tests for the Revoke and Leave controls in the share dialog, sidebar and List header."""
+
+    def test_recipient_rows_offer_revoke(self, client, test_user, household):
+        """Each Recipient row carries its Revoke request, with no inline handler."""
+        groceries = household.groceries
+        _log_in(client, test_user)
+
+        dialog = client.get(f"/api/lists/{groceries.id}/shares")
+
+        assert dialog.status_code == 200
+        for share in (household.r1_share, household.r2_share):
+            url = f"/api/lists/{groceries.id}/shares/{share.id}".encode()
+            assert url in _tag(dialog.content, url)
+        assert b"onclick" not in dialog.content
+
+        revoked = client.delete(f"/api/lists/{groceries.id}/shares/{household.r1_share.id}")
+
+        assert household.r1_share.id.encode() not in revoked.content
+
+    def test_leave_controls(self, client, test_user, r1, household):
+        """r1 sees Leave in the shared entry and the header; the Owner sees no Leave."""
+        groceries = household.groceries
+        leave_url = f"/api/lists/{groceries.id}/leave".encode()
+        _log_in(client, r1)
+
+        page = client.get(f"/app/lists/{groceries.id}").content
+
+        entry = _section(page)
+        entry = entry[entry.index(f'id="shared-list-{groceries.id}"'.encode()) :]
+        entry_control = _tag(entry, leave_url)
+        assert LEAVE_CONFIRM in entry_control
+        assert re.search(rb'hx-trigger="[^"]*\bconsume\b', entry_control)
+        assert b'hx-push-url="false"' in entry_control
+        assert b"hx-target=" in entry_control
+        assert b"onclick" not in entry_control
+        assert LEAVE_CONFIRM in _tag(_list_header(page), leave_url)
+
+        fragment = client.get(f"/api/lists/{groceries.id}").content
+
+        assert LEAVE_CONFIRM in _tag(_list_header(fragment), leave_url)
+        assert b"onclick" not in fragment
+
+        _log_in(client, test_user)
+        for url in (f"/app/lists/{groceries.id}", f"/api/lists/{groceries.id}"):
+            response = client.get(url)
+
+            assert response.status_code == 200
+            assert b"/leave" not in response.content

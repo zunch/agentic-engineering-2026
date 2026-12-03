@@ -143,9 +143,11 @@ body {
     margin: 8px 12px;
 }
 
-/* A shared entry has no actions, so its count stays visible on hover */
-.list-item.shared-list-item:hover .list-count {
-    display: inline-block;
+/* An empty column in place of the drag handle lines shared color bars up with own ones */
+.shared-list-item::before {
+    content: "";
+    width: 20px;
+    flex-shrink: 0;
 }
 
 /* ==================== LIST ITEMS IN SIDEBAR ==================== */
@@ -672,6 +674,12 @@ sl-button sl-icon[slot="prefix"] {
     margin-bottom: 0;
 }
 
+/* A share notice renders first in #share-recipients, directly under the email form */
+#share-recipients > sl-alert {
+    display: block;
+    margin-top: 16px;
+}
+
 .share-recipients-heading {
     font-size: 14px;
     font-weight: 600;
@@ -685,8 +693,18 @@ sl-button sl-icon[slot="prefix"] {
 }
 
 .share-recipient {
-    padding: 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
     border-bottom: 1px solid var(--color-border);
+}
+
+.share-recipient-email {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .share-recipients-empty {

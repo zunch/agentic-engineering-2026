@@ -37,6 +37,17 @@
                             onclick="confirmDeleteList('{{ current_list.id }}', '{{ current_list.name | e }}')">
             </sl-icon-button>
         </div>
+        {% else %}
+        <div class="list-header-actions">
+            <sl-button size="small"
+                       class="leave-list-btn"
+                       hx-post="/api/lists/{{ current_list.id }}/leave"
+                       hx-confirm="Leave this shared list? You will lose access until its owner shares it again."
+                       hx-swap="none">
+                <sl-icon slot="prefix" name="box-arrow-left"></sl-icon>
+                Leave
+            </sl-button>
+        </div>
         {% endif %}
     </div>
 

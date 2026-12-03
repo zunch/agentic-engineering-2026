@@ -171,3 +171,56 @@ State for every item: the app running via `uv run uvicorn app.main:app --reload`
 
 - **Title**: Reuse story S01's Recipient fixtures. **Description**: `tests/conftest.py` provides `recipient_user` (`recipient@example.com`, holding a Share of `test_list`, seeded through `db_session`) and `recipient_client` (the shared `client` logged in as that User); tests needing a Recipient use them, and a test that creates its own User avoids `recipient@example.com` while `recipient_user` is active, since `users.email` is unique. Templates show the Owner-email label as `<p class="list-header-owner">Shared by {{ owner_email }}</p>` under the List header when `can_edit` is false. **Rationale**: the fixtures and label markup were built in story S01 after this FIS was written. **Interpretation**: additive test and markup facts; no scenario or Expected Outcome changes. **Traced from**: S01/TI01, S01/TI06. **Date**: 2026-12-03.
 - **Title**: Build on story S02's share markup and routes as built. **Description**: `src/app/routes/shares.py` renders `partials/share_recipients.html` through `_render_recipients(request, db, list_obj, error=None)`. That helper passes `recipients` as rows of `(id, email)`, where `id` is the Share id, oldest Share first, together with an optional `error`. The partial includes `partials/error.html` above `<ul id="share-recipient-list">`, whose rows are `<li class="share-recipient" id="share-{id}">`. Every answer swaps into the dialog's `#share-recipients`, inside `#share-list-dialog` in `app.html`. The dialog is opened by a delegated click listener in `app.js` (`openShareListDialog`), not by `initButtonHandlers`. Shared with me entries in `partials/shared_lists.html` are `<div class="list-item shared-list-item" id="shared-list-{id}">`; their own `hx-get` opens the List, so a Leave control inside one must stop propagation. `styles.css` keeps a shared entry's count visible on hover (`.list-item.shared-list-item:hover .list-count`). Revisit that rule once the entry gets Leave as a hover action. Visual validation of S02 left two P3 findings open, both in the files this story edits. First, the share notice renders under the "Shared with" heading rather than beside the email field. Second, the color bars of shared entries sit about 31px left of those of own entries, because own entries keep a drag-handle column. **Rationale**: story S02 built these after this FIS was written. **Interpretation**: additive markup and route facts plus two open cosmetic findings; no scenario or Expected Outcome changes (unattended triage). **Traced from**: S02/TI02, S02/TI04, S02/TI05. **Date**: 2026-12-03.
+
+
+## Implementation Observations
+
+- ASSUMPTION: the Recipient's header Leave control sits in the header's action area on the right (`list-header-actions`, where the Owner's Share, edit and delete sit), in the `can_edit`-false branch that also renders the Owner-email label, rather than inline in the label's line – a design ruling that "beside" means inline would move it into `<p class="list-header-owner">`.
+- ASSUMPTION: the delete dialog appends the warning as ` <warning>.`, with a closing period, so the message reads "... will also be deleted. This list is shared with 2 people; they will lose access." – the Final Validation Checklist's "ends with" read as the copy string without sentence punctuation; a copy ruling without the period changes only `confirmDeleteList`.
+- ASSUMPTION: Revoke is a small text `sl-button` "Revoke" at the right of each Recipient row, and Leave is a `box-arrow-left` icon button in a shared entry's hover actions and a small "Leave" button in the header; the `hx-confirm` text is "Leave this shared list? You will lose access until its owner shares it again." – no design system exists, so `.agent_temp/ui-spec-revoke-and-leave.md` takes these from the app's existing controls; a design contract would replace them.
+- Tidy (S02 P3, `partials/share_recipients.html`, `app.html`): the "Shared with" heading moved from `app.html` into the partial, below the notice, so a share notice renders directly under the email form.
+- Tidy (S02 P3, `styles.css`): a shared entry gets a 20px empty `::before` column in place of the drag handle, lining its color bar up with own entries; the S02 rule keeping a shared entry's count visible on hover is removed, since the entry now has a hover action (the Discovered Requirement's "revisit").
+- Tidy (`docs/KEY_DEVELOPMENT_COMMANDS.md`): the suite timing quoted "63 passed in 0.55–0.61s"; now "130 passed in 1.67s" (S02's NOTICED BUT NOT TOUCHING).
+- Tidy (`CLAUDE.md` Conventions): "Ownership" names Revoke under `get_owned_list` and Leave's own-Share lookup; "Not found / forbidden" lists the Revoke and Leave exceptions of ADR-003.
+- `TI07` Verify under Git Bash: MSYS path conversion rewrites the `/leave` argument and `git grep` finds nothing; run as written in PowerShell (the host shell) it exits 0.
+
+**Chain Attestation**
+- OC01: S01 and S02 are carried by TI01 (`revoke_share` in `routes/shares.py`, `get_owned_list` then the Share filtered on both ids, answering `_render_recipients`) and TI02 (the `hx-delete` Revoke control per row of `partials/share_recipients.html`, targeting `#share-recipients`); S02's redirect and 404 come from S01's unchanged access path, re-proved after a Revoke in `TestRevoke::test_revoked_recipient_loses_list_on_next_load`.
+- OC02: S05 and S06 are carried by TI03 (`leave_list`, own-Share delete, `HX-Refresh: true`) and TI04 (the `hx-confirm` Leave controls in the `can_edit`-false header branch and in each `shared-list-{id}` entry with `click consume`, `hx-target="this"`, `hx-swap="none"`, `hx-push-url="false"`); S06's in-browser behavior (no open behind the confirmation, cancel keeps the entry, accept reloads onto the own List with no toast) and S09's dialog text were observed by visual validation (below).
+- OC03: S03, S04, S07 and S08 are carried by TI01 (200 with the current Recipients for a gone or foreign Share, empty 404 for non-Owners) and TI03 (200 for no Share or no List, empty 404 for the Owner) and TI04 (no Leave control where `can_edit` is true).
+- OC04: S09 is carried by TI05 (`data-list-share-warning` from `list.shares | length` in `todo_list_item.html`, rendered on every own-entry site) and TI06 (`confirmDeleteList` reads `#list-{id}` for both openings; `confirmDeleteTodo` untouched).
+- SC01: TI02 and TI04 controls carry ids only in `hx-delete`/`hx-post`; `test_recipient_rows_offer_revoke` and `test_leave_controls` assert no `onclick`.
+- SC02: TI07 updated `docs/ARCHITECTURE.md` (Share routes row, Templates row, Client script row, data flow 12, `tests/test_shares.py` row) and the `CLAUDE.md` "Navigation after a mutation" line.
+- Discovered Requirement "Reuse story S01's Recipient fixtures": the new tests create `r1@`, `r2@` and `stranger@example.com`, never `recipient@example.com`, and the header Leave renders in the same branch as `list-header-owner`.
+- Discovered Requirement "Build on story S02's share markup and routes as built": Revoke answers through `_render_recipients` (now also passing `list_id`), rows keep `id="share-{id}"`, the Leave control stops the entry's own `hx-get` with `consume`, and both P3 findings were fixed as tidies above.
+
+**Proof lines (pre-review)**
+- Full tier: `uv run pytest -q` -> exit=0, 130 passed in 1.67s
+- TI01 `uv run pytest tests/test_shares.py::TestRevoke` -> exit=0, 4 passed in 0.14s
+- TI02 `uv run pytest tests/test_shares.py::TestEndShareControls::test_recipient_rows_offer_revoke` -> exit=0, 1 passed in 0.06s
+- TI03 `uv run pytest tests/test_shares.py::TestLeave` -> exit=0, 3 passed in 0.10s
+- TI04 `uv run pytest tests/test_shares.py::TestEndShareControls::test_leave_controls` -> exit=0, 1 passed in 0.07s
+- TI05 `uv run pytest tests/test_shares.py::TestDeleteWarning` -> exit=0, 1 passed in 0.07s
+- TI06 `git grep -n -e listShareWarning -e list-share-warning -- src/app/static/js/app.js` -> exit=0, `app.js:158` in `confirmDeleteList`
+- TI07 `git grep -n --all-match -e "Revoke" -e "/leave" -e "data-list-share-warning" -- docs/ARCHITECTURE.md` (PowerShell) -> exit=0, lines 24, 28, 29, 46, 84; `git grep -n -e "HX-Refresh" -- CLAUDE.md` -> exit=0, line 106
+- Falsifiability (`uv run python .agent_temp/s03_mutate.py`, each mutation reverted): dropping the Revoke List filter failed `test_revoking_gone_share_refreshes_dialog`; `get_viewable_list` in Revoke failed `test_non_owners_cannot_revoke`; dropping Leave's Owner check failed `test_owner_cannot_leave`; `HX-Redirect` for `HX-Refresh` failed 2 `TestLeave` tests; dropping `consume` failed `test_leave_controls`; breaking the warning condition or the singular failed `test_owner_entries_carry_share_warning`; emptying `hx-delete` failed `test_recipient_rows_offer_revoke`.
+- Full tier after the review fix and the P3 CSS fix: `uv run pytest -q` -> exit=0, 130 passed in 1.69s
+
+**Visual validation**
+- A fresh reviewer ran the `andthen:visual-validation` skill with Playwright Chromium at 1280x800 against `uv run uvicorn app.main:app --port 8766`. The screenshots and measurements are in `.agent_temp/vv-s03/`.
+- Verdict: pass on all five views, with 0 console errors, 0 responses of 400 or above, and 0 error toasts.
+  - The Revoke rows sit on one line, and a Revoke keeps the dialog open.
+  - The share notice now sits above the "Shared with" heading.
+  - A shared entry hides its count and shows Leave on hover, and its color bar lines up with an own entry's (x=48 inactive and x=51 active for both).
+  - Leave from the entry, while an own List is open: dismissing keeps the entry, and accepting stays on the own List with the entry gone.
+  - The header Leave of a Recipient with no own Lists lands on `/app`.
+  - The delete dialog, opened from the sidebar and from the header, ends with "This list is shared with 1 person; they will lose access." "Personal" and a later Task delete show no warning.
+- P3 found: the share notice sat flush on the email form (0px gap), caused by this story's heading-move tidy.
+  - Fixed: `#share-recipients > sl-alert { display: block; margin-top: 16px; }` in `styles.css`.
+  - Re-validated by a second fresh reviewer, in light and dark (`.agent_temp/vv-s03-recheck/`): a 16px gap from the form to the notice and 20px from the notice to the heading; the heading spacing without a notice is unchanged at 20px; no findings.
+- Coverage gaps:
+  - Only 1280px was checked.
+  - The native `confirm()` box is evidenced by Playwright dialog events, not a screenshot.
+  - The "2 people" wording was checked only by `TestDeleteWarning`, not in the browser.
+
+Reviewed: a fresh reviewer ran `andthen:review --quick --fix --auto` (code and gap lenses) over the S03 diff and found no code defect. The Chain Attestation held, except OC02's runtime clause, which had no evidence at review time (F2). The repair round fixed F1, an ARCHITECTURE.md Templates row where the OOB-updates clause had been displaced behind the Leave sentence. The visual validation pass above closed F2. Visual validation's one P3 (notice flush on the form) was fixed and re-validated. Nothing stays open.

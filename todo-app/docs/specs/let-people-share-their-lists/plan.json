@@ -136,9 +136,17 @@
         "S01",
         "S02"
       ],
-      "status": "pending",
+      "status": "done",
       "fis": "s03-revoke-and-leave.md",
-      "completedTaskIds": [],
+      "completedTaskIds": [
+        "TI01",
+        "TI02",
+        "TI03",
+        "TI04",
+        "TI05",
+        "TI06",
+        "TI07"
+      ],
       "scope": "Ending a Share from either side: the Owner Revokes a Recipient from the share dialog, a Recipient Leaves from the shared List's sidebar entry or header, both idempotent without an error toast, and the delete confirmation of a shared List warns how many people lose access.",
       "sourceRefs": [
         "docs/specs/let-people-share-their-lists/prd.md#fr4-manage-recipients-and-revoke",
@@ -151,7 +159,11 @@
         "docs/adrs/ADR-002-list-access-helpers.md",
         "docs/adrs/ADR-003-refusals-answer-404.md"
       ],
-      "sequencing": "Last: it edits the share router, Recipient-list partial and sidebar entry S02 creates."
+      "sequencing": "Last: it edits the share router, Recipient-list partial and sidebar entry S02 creates.",
+      "verified": {
+        "at": "2026-12-03T09:37Z",
+        "summary": "uv run pytest -q -> exit=0, 130 passed in 1.69s"
+      }
     }
   ]
 }
