@@ -4,7 +4,8 @@ from datetime import date, datetime, timezone
 
 import pytest
 
-from app.database import Todo
+from app.core.deps import create_session
+from app.database import Todo, User
 
 
 class TestTodos:
@@ -205,9 +206,6 @@ class TestTodoAccess:
 
     def test_cannot_access_other_users_todo(self, client, test_todo, db_session):
         """Test users cannot access other users' todos."""
-        from app.core.deps import create_session
-        from app.database import User
-
         # Create another user
         other_user = User(email="other@example.com", password="password")
         db_session.add(other_user)
@@ -219,13 +217,12 @@ class TestTodoAccess:
 
         # Try to access the todo
         response = client.get(f"/api/todos/{test_todo.id}")
-        assert response.status_code == 403
+        assert response.status_code == 404
+        assert b"Task not found" in response.content
+        assert b"Test Todo" not in response.content
 
     def test_cannot_modify_other_users_todo(self, client, test_todo, db_session):
         """Test users cannot modify other users' todos."""
-        from app.core.deps import create_session
-        from app.database import User
-
         # Create another user
         other_user = User(email="other@example.com", password="password")
         db_session.add(other_user)
@@ -240,4 +237,6 @@ class TestTodoAccess:
             f"/api/todos/{test_todo.id}",
             data={"title": "Hacked!"},
         )
-        assert response.status_code == 403
+        assert response.status_code == 404
+        db_session.refresh(test_todo)
+        assert test_todo.title == "Test Todo"

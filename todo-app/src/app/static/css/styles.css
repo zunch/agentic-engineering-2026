@@ -330,6 +330,12 @@ body {
     margin-top: 4px;
 }
 
+.list-header-owner {
+    color: var(--color-text-muted);
+    font-size: 13px;
+    margin-top: 4px;
+}
+
 .list-header-actions {
     display: flex;
     gap: 4px;

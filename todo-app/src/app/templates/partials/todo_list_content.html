@@ -12,8 +12,12 @@
                 {% if current_list.description %}
                 <p class="list-header-description">{{ current_list.description }}</p>
                 {% endif %}
+                {% if not can_edit %}
+                <p class="list-header-owner">Shared by {{ owner_email }}</p>
+                {% endif %}
             </div>
         </div>
+        {% if can_edit %}
         <div class="list-header-actions">
             <sl-icon-button name="pencil"
                             label="Edit list"
@@ -26,6 +30,7 @@
                             onclick="confirmDeleteList('{{ current_list.id }}', '{{ current_list.name | e }}')">
             </sl-icon-button>
         </div>
+        {% endif %}
     </div>
 
     <!-- Search -->
@@ -43,6 +48,7 @@
         </sl-input>
     </div>
 
+    {% if can_edit %}
     <!-- Quick add todo -->
     <form class="quick-add-form"
           hx-post="/api/todos"
@@ -61,6 +67,7 @@
             Add
         </sl-button>
     </form>
+    {% endif %}
 
     <!-- Todos list -->
     <div id="todos-list" class="todos-list">
