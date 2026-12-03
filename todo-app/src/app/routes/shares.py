@@ -144,8 +144,8 @@ async def leave_list(
         db.commit()
 
     # A refresh, not HX-Redirect: only a Recipient who had this List open lands on /app,
-    # through the List page's redirect once access is gone (FR5). Answered whether or not a
-    # Share or List existed, so it reveals nothing.
+    # through the List page's redirect once access is gone. Answered whether or not a Share
+    # or List existed, so it reveals nothing.
     response = Response(status_code=200)
     response.headers["HX-Refresh"] = "true"
     return response
