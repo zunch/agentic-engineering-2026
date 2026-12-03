@@ -120,10 +120,34 @@ body {
     margin: 0;
 }
 
-.sidebar-lists {
+/* Own Lists and Shared with me scroll together, so the section follows the own Lists */
+.sidebar-scroll {
     flex: 1;
     overflow-y: auto;
+}
+
+.sidebar-lists {
     padding: 8px;
+}
+
+.shared-lists {
+    padding: 0 8px 8px;
+}
+
+.shared-lists-heading {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+    margin: 8px 12px;
+}
+
+/* An empty column in place of the drag handle lines shared color bars up with own ones */
+.shared-list-item::before {
+    content: "";
+    width: 20px;
+    flex-shrink: 0;
 }
 
 /* ==================== LIST ITEMS IN SIDEBAR ==================== */
@@ -327,6 +351,12 @@ body {
 
 .list-header-description {
     color: var(--color-text-muted);
+    margin-top: 4px;
+}
+
+.list-header-owner {
+    color: var(--color-text-muted);
+    font-size: 13px;
     margin-top: 4px;
 }
 
@@ -631,6 +661,54 @@ sl-button sl-icon[slot="prefix"] {
     justify-content: flex-end;
     gap: 8px;
     margin-top: 16px;
+}
+
+.share-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.share-form .form-group {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+/* A share notice renders first in #share-recipients, directly under the email form */
+#share-recipients > sl-alert {
+    display: block;
+    margin-top: 16px;
+}
+
+.share-recipients-heading {
+    font-size: 14px;
+    font-weight: 600;
+    margin: 20px 0 8px;
+}
+
+.share-recipients {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+}
+
+.share-recipient {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.share-recipient-email {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.share-recipients-empty {
+    color: var(--color-text-muted);
 }
 
 /* ==================== UTILITIES ==================== */

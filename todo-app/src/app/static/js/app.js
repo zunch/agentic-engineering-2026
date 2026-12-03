@@ -124,6 +124,29 @@ function openEditTodoDialog(id, title, note, dueDate, priority) {
     dialog.show();
 }
 
+// Share dialog: the Share control's own hx-get loads the Recipient list; this only opens the
+// dialog and points its form at the List. Delegated once, not bound in initButtonHandlers,
+// which re-binds on every swap (GAP-D22).
+function openShareListDialog(listId) {
+    const form = document.getElementById('share-list-form');
+
+    form.reset();
+    // Clear the previous List's Recipients until this List's hx-get answers
+    document.getElementById('share-recipients').innerHTML = '';
+    form.setAttribute('hx-post', `/api/lists/${listId}/shares`);
+    htmx.process(form);
+
+    document.getElementById('share-list-dialog').show();
+}
+
+document.addEventListener('click', (e) => {
+    const shareBtn = e.target.closest('.share-list-btn');
+    const listContent = document.getElementById('list-content');
+    if (shareBtn && listContent) {
+        openShareListDialog(listContent.dataset.listId);
+    }
+});
+
 // Delete confirmations
 let pendingDelete = null;
 
@@ -131,7 +154,11 @@ function confirmDeleteList(id, name) {
     const dialog = document.getElementById('delete-confirm-dialog');
     const message = document.getElementById('delete-confirm-message');
 
-    message.textContent = `Are you sure you want to delete "${name}"? All todos in this list will also be deleted.`;
+    // The Owner's sidebar entry carries the Share count as of its last render, from either opening
+    const warning = document.getElementById(`list-${id}`)?.dataset.listShareWarning;
+
+    message.textContent = `Are you sure you want to delete "${name}"? All todos in this list will also be deleted.`
+        + (warning ? ` ${warning}.` : '');
 
     pendingDelete = {
         type: 'list',
@@ -298,16 +325,15 @@ document.body.addEventListener('htmx:responseError', (evt) => {
 document.body.addEventListener('htmx:afterSwap', (evt) => {
     // Update active list in sidebar after navigation
     if (evt.detail.target.id === 'main-content') {
-        // Get list ID from URL
         const match = window.location.pathname.match(/\/app\/lists\/(.+)/);
         if (match) {
             const listId = match[1];
-            // Remove active from all
+            // Shared entries are .list-item too, so this clears them as well
             document.querySelectorAll('.list-item.active').forEach(el => {
                 el.classList.remove('active');
             });
-            // Add active to current
-            const currentList = document.getElementById(`list-${listId}`);
+            const currentList = document.getElementById(`list-${listId}`)
+                || document.getElementById(`shared-list-${listId}`);
             if (currentList) {
                 currentList.classList.add('active');
             }

@@ -3,27 +3,32 @@
 > **Source**: course seed for the Agentic Software Engineering 2026 foundation labs
 
 ## Vision
-A personal todo app for one person's own lists: capture a task in a second, find it again by name, and see what is due today or overdue at a glance.
+A personal todo app for one person's own lists, which the Owner can let household members view: capture a task in a second, find it again by name, and see what is due today or overdue at a glance.
 
 ## Problem Statement
 People keep tasks in several places (notes, mail, paper) and lose track of what is due. Heavy project tools are too much for personal lists, and a plain notes file shows no due dates or priorities.
 
 ## Target Users & Personas
 - **Individual planner** – keeps a few lists (work, personal) for their own tasks, adds items quickly during the day, checks due dates in the morning.
+- **Household member** – one of two or three people sharing chores or shopping; views a list another household member owns, right before shopping or doing a chore.
 
 ## Value Propositions
 - Adding a todo takes one field and Enter.
 - Overdue and due-today items stand out without opening them.
-- Lists stay private to their owner.
+- Lists stay private to their owner unless the owner shares them, and recipients can view but not change them.
 
 ## Product Principles
-- Personal before collaborative: every feature works for one person on their own lists.
+- Personal before collaborative: every feature works for one person on their own lists; sharing adds viewing for others, never a requirement to share.
 - Fast capture over rich structure: the quick-add path stays one field.
 
 ## Non-Goals
-- **Multi-user sharing of lists.** Lists belong to one owner, and no other user can see or change them. Sharing, invitations and roles are out of scope for this product.
 - Team or project management features (assignment, workflows, reporting).
 - Native mobile apps; the responsive web UI is the mobile experience.
+
+## Proportionality
+- **Stage**: prototype
+- **Scale**: a handful of users · one local SQLite file · single process · course participants as maintainers
+- **Standing technical non-goals**: no database beyond the one SQLite file, no second process or worker, no external services (no email, push or third-party APIs)
 
 ## Success Metrics
 ### North Star
@@ -39,6 +44,7 @@ People keep tasks in several places (notes, mail, paper) and lose track of what 
 
 ## Roadmap Themes
 - **Personal productivity** – search, due dates and priorities that help one person plan their day.
+- **Household sharing** – an owner lets household members view a list (`docs/specs/let-people-share-their-lists/prd.md`); editing by recipients is a later slice.
 
 ## Open Questions
 - Area to revisit: reminders – whether due-date alerts belong in the app at all.
@@ -46,4 +52,5 @@ People keep tasks in several places (notes, mail, paper) and lose track of what 
 ## Decisions Log
 | Decision | Rationale | Date |
 |----------|-----------|------|
-| Lists are private to their owner | Keeps the product personal and the data model simple | 2026-11-09 |
+| ~~Lists are private to their owner~~ (superseded 2026-12-02 by the row below) | Keeps the product personal and the data model simple | 2026-11-09 |
+| Owners can share a list view-only with registered users; reverses the 2026-11-09 privacy decision and the sharing Non-Goal | Households need one current list instead of stale copies (`docs/specs/let-people-share-their-lists/prd.md`) | 2026-12-02 |

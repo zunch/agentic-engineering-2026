@@ -9,8 +9,9 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.core.access import get_owned_list, get_viewable_list
 from app.core.deps import get_current_user_id
-from app.database import Todo, TodoList, get_db
+from app.database import Todo, get_db
 from app.utils import format_date, format_date_input, is_due_today, is_overdue
 
 router = APIRouter(prefix="/api/todos", tags=["todos"])
@@ -23,18 +24,19 @@ templates.env.globals["format_date"] = format_date
 templates.env.globals["format_date_input"] = format_date_input
 
 
-def _verify_list_access(db: Session, list_id: str, user_id: str) -> TodoList | None:
-    """Verify user owns the list and return it."""
-    return db.query(TodoList).filter(
-        TodoList.id == list_id, TodoList.user_id == user_id
-    ).first()
-
-
 def _get_list_todo_count(db: Session, list_id: str) -> int:
     """Get the count of incomplete todos in a list."""
     return db.query(func.count(Todo.id)).filter(
         Todo.list_id == list_id, Todo.is_completed == False
     ).scalar()
+
+
+def _get_owned_todo(db: Session, todo_id: str, user_id: str) -> Todo | None:
+    """Return the Task only to the Owner of its List, else None, exactly as for a missing Task."""
+    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+    if not todo or not get_owned_list(db, todo.list_id, user_id):
+        return None
+    return todo
 
 
 @router.get("/search", response_class=HTMLResponse)
@@ -46,8 +48,7 @@ async def search_todos(
     db: Session = Depends(get_db),
 ):
     """Search todos by title in a specific list."""
-    # Verify list access
-    list_obj = _verify_list_access(db, list_id, user_id)
+    list_obj = get_viewable_list(db, list_id, user_id)
     if not list_obj:
         return templates.TemplateResponse(
             request=request,
@@ -66,7 +67,13 @@ async def search_todos(
     return templates.TemplateResponse(
         request=request,
         name="partials/todos_list.html",
-        context={"todos": todos, "list": list_obj, "search_query": q},
+        context={
+            "todos": todos,
+            "list": list_obj,
+            "search_query": q,
+            "can_edit": list_obj.user_id == user_id,
+            "owner_email": list_obj.user.email,
+        },
     )
 
 
@@ -79,8 +86,7 @@ async def create_todo(
     db: Session = Depends(get_db),
 ):
     """Create a new todo (quick add with title only)."""
-    # Verify list access
-    list_obj = _verify_list_access(db, list_id, user_id)
+    list_obj = get_owned_list(db, list_id, user_id)
     if not list_obj:
         return templates.TemplateResponse(
             request=request,
@@ -89,7 +95,6 @@ async def create_todo(
             status_code=404,
         )
 
-    # Validate title
     if not title.strip():
         return templates.TemplateResponse(
             request=request,
@@ -104,7 +109,6 @@ async def create_todo(
             context={"error": "Title must be 200 characters or less"},
         )
 
-    # Calculate next position
     max_pos = (
         db.query(func.max(Todo.position))
         .filter(Todo.list_id == list_id)
@@ -112,7 +116,6 @@ async def create_todo(
     )
     new_pos = (max_pos or -1) + 1
 
-    # Create todo
     todo = Todo(
         list_id=list_id,
         title=title.strip(),
@@ -129,7 +132,12 @@ async def create_todo(
     return templates.TemplateResponse(
         request=request,
         name="partials/todo_item_with_oob.html",
-        context={"todo": todo, "list": list_obj, "count": count},
+        context={
+            "todo": todo,
+            "list": list_obj,
+            "count": count,
+            "can_edit": list_obj.user_id == user_id,
+        },
     )
 
 
@@ -141,29 +149,20 @@ async def get_todo(
     db: Session = Depends(get_db),
 ):
     """Get a single todo item."""
-    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+    # Owner-only although it is a read: no template or script calls it (ADR-002, GAP-D10).
+    todo = _get_owned_todo(db, todo_id, user_id)
     if not todo:
         return templates.TemplateResponse(
             request=request,
             name="partials/error.html",
-            context={"error": "Todo not found"},
+            context={"error": "Task not found"},
             status_code=404,
-        )
-
-    # Verify access
-    list_obj = _verify_list_access(db, todo.list_id, user_id)
-    if not list_obj:
-        return templates.TemplateResponse(
-            request=request,
-            name="partials/error.html",
-            context={"error": "Not authorized"},
-            status_code=403,
         )
 
     return templates.TemplateResponse(
         request=request,
         name="partials/todo_item.html",
-        context={"todo": todo},
+        context={"todo": todo, "can_edit": todo.todo_list.user_id == user_id},
     )
 
 
@@ -179,26 +178,15 @@ async def update_todo(
     db: Session = Depends(get_db),
 ):
     """Update a todo item."""
-    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+    todo = _get_owned_todo(db, todo_id, user_id)
     if not todo:
         return templates.TemplateResponse(
             request=request,
             name="partials/error.html",
-            context={"error": "Todo not found"},
+            context={"error": "Task not found"},
             status_code=404,
         )
 
-    # Verify access
-    list_obj = _verify_list_access(db, todo.list_id, user_id)
-    if not list_obj:
-        return templates.TemplateResponse(
-            request=request,
-            name="partials/error.html",
-            context={"error": "Not authorized"},
-            status_code=403,
-        )
-
-    # Validate title
     if not title.strip():
         return templates.TemplateResponse(
             request=request,
@@ -213,15 +201,12 @@ async def update_todo(
             context={"error": "Title must be 200 characters or less"},
         )
 
-    # Validate priority
     if priority not in ("low", "medium", "high"):
         priority = "low"
 
-    # Update fields
     todo.title = title.strip()
     todo.note = note.strip() if note else None
 
-    # Parse due date
     if due_date and due_date.strip():
         try:
             todo.due_date = datetime.strptime(due_date, "%Y-%m-%d")
@@ -237,7 +222,7 @@ async def update_todo(
     return templates.TemplateResponse(
         request=request,
         name="partials/todo_item.html",
-        context={"todo": todo},
+        context={"todo": todo, "can_edit": todo.todo_list.user_id == user_id},
     )
 
 
@@ -249,26 +234,15 @@ async def toggle_todo(
     db: Session = Depends(get_db),
 ):
     """Toggle todo completion status."""
-    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+    todo = _get_owned_todo(db, todo_id, user_id)
     if not todo:
         return templates.TemplateResponse(
             request=request,
             name="partials/error.html",
-            context={"error": "Todo not found"},
+            context={"error": "Task not found"},
             status_code=404,
         )
 
-    # Verify access
-    list_obj = _verify_list_access(db, todo.list_id, user_id)
-    if not list_obj:
-        return templates.TemplateResponse(
-            request=request,
-            name="partials/error.html",
-            context={"error": "Not authorized"},
-            status_code=403,
-        )
-
-    # Toggle completion
     todo.is_completed = not todo.is_completed
     todo.completed_at = datetime.now(timezone.utc) if todo.is_completed else None
     db.commit()
@@ -280,11 +254,16 @@ async def toggle_todo(
     return templates.TemplateResponse(
         request=request,
         name="partials/todo_item_with_oob.html",
-        context={"todo": todo, "list": list_obj, "count": count},
+        context={
+            "todo": todo,
+            "list": todo.todo_list,
+            "count": count,
+            "can_edit": todo.todo_list.user_id == user_id,
+        },
     )
 
 
-@router.delete("/{todo_id}")
+@router.delete("/{todo_id}", response_class=HTMLResponse)
 async def delete_todo(
     request: Request,
     todo_id: str,
@@ -292,14 +271,9 @@ async def delete_todo(
     db: Session = Depends(get_db),
 ):
     """Delete a todo item."""
-    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+    todo = _get_owned_todo(db, todo_id, user_id)
     if not todo:
         return Response(status_code=404)
-
-    # Verify access
-    list_obj = _verify_list_access(db, todo.list_id, user_id)
-    if not list_obj:
-        return Response(status_code=403)
 
     list_id = todo.list_id
     db.delete(todo)
@@ -321,14 +295,9 @@ async def reorder_todo(
     db: Session = Depends(get_db),
 ):
     """Reorder a todo to a new position (drag-drop)."""
-    todo = db.query(Todo).filter(Todo.id == todo_id).first()
+    todo = _get_owned_todo(db, todo_id, user_id)
     if not todo:
         return Response(status_code=404)
-
-    # Verify access
-    list_obj = _verify_list_access(db, todo.list_id, user_id)
-    if not list_obj:
-        return Response(status_code=403)
 
     old_position = todo.position
     new_position = position
@@ -336,7 +305,6 @@ async def reorder_todo(
     if old_position == new_position:
         return Response(status_code=200)
 
-    # Get all todos in the list ordered by position
     todos = (
         db.query(Todo)
         .filter(Todo.list_id == todo.list_id)

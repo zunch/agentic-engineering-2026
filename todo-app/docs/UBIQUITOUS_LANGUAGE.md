@@ -5,7 +5,7 @@
 > **Glossary and nothing else.** A term earns a row when getting its name wrong causes a defect – ambiguity, schema drift, misrouting. A row is one sentence under 200 characters: what the term is and where it lives. Mechanism, rationale, status, and open questions stay in the document that owns them – point, don't restate. A row that needs more is a spec in a cell.
 
 Scope: whole project. No Domain Map exists, so clusters group by domain theme and the Bounded Context column is empty.
-Canonical choices confirmed by the domain expert on 2026-12-02: Task (not todo/item), User with Owner as its role (not account), Log In / Register (not sign in / sign up), List (not todo list).
+Canonical choices confirmed by the domain expert on 2026-12-02: Task (not todo/item), User with Owner as its role (not account), Log In / Register (not sign in / sign up), List (not todo list), Recipient (not viewer/collaborator), Share / Revoke / Leave.
 Code names that differ from the canonical term are kept as they are; the glossary records them, it does not rename code.
 
 ## Identity and Access
@@ -13,7 +13,7 @@ Code names that differ from the canonical term are kept as they are; the glossar
 | Term | Definition | Avoid (synonyms) | Bounded Context |
 |------|-----------|-------------------|-----------------|
 | **User** | A person who logs in with an email and password and owns Lists. Code: `User` (`users` table) in `src/app/database.py`. | account, member |  |
-| **Owner** | The User a List belongs to; only the Owner can see or change the List and its Tasks. Code: `TodoList.user_id`. | creator, member |  |
+| **Owner** | The User a List belongs to; only the Owner can change the List and its Tasks, and only the Owner can Share it. Code: `TodoList.user_id`. | creator, member |  |
 | **Register** | Create a User from email, password and password confirmation, then Log In at once. Code: `POST /auth/register`. | sign up, create account |  |
 | **Log In** | Start a Session by email and password. Code: `POST /auth/login`. | sign in, login (as a verb) |  |
 | **Log Out** | End the current Session. Code: `POST /auth/logout`. | sign out |  |
@@ -29,7 +29,11 @@ Code names that differ from the canonical term are kept as they are; the glossar
 | **List Color** | A hex color that marks a List in the sidebar and its header. Code: `TodoList.color`. | label, tag |  |
 | **Active List** | The List open in the main area, whose Tasks are shown. Code: `active_list`, `current_list` in templates. | current list, selected list |  |
 | **Incomplete Count** | The number of a List's Incomplete Tasks, shown as the List's sidebar badge. Code: `_get_list_todo_count`, `#list-{id}-count`. | todo count, count |  |
-| **List Privacy** | The rule that only a List's Owner can see or change it and its Tasks; there is no sharing. See RULE-D02/D03 in `docs/requirements-discovered.md`. | sharing |  |
+| **List Privacy** | The rule that only a List's Owner and its Recipients can see it, and only the Owner can change it. See `docs/specs/let-people-share-their-lists/prd.md`. | visibility |  |
+| **Share** | A grant letting one Recipient view one List; also the Owner's act of creating it by the Recipient's email. See `docs/specs/let-people-share-their-lists/prd.md`. | invite, permission, access |  |
+| **Recipient** | A User a List is Shared with; views the List and its Tasks, changes nothing. | viewer, collaborator, member, guest |  |
+| **Revoke** | The Owner ends one Recipient's Share. | unshare, remove access |  |
+| **Leave** | A Recipient ends their own Share of a List. | unsubscribe, hide |  |
 
 ## Tasks
 

@@ -1,7 +1,8 @@
 """Integration tests for full user journeys."""
 
-import pytest
+import re
 
+from app.core.deps import create_session
 from app.database import Todo, TodoList, User
 
 
@@ -9,7 +10,7 @@ class TestUserJourneys:
     """Full user journey integration tests."""
 
     def test_register_create_list_add_todo_logout_login_verify(self, client, db_session):
-        """Test complete user journey: register -> add list -> add todo -> logout -> login -> verify."""
+        """Test user journey: register -> add list -> add todo -> logout -> login -> verify."""
         # Register
         response = client.post(
             "/auth/register",
@@ -206,3 +207,48 @@ class TestUserJourneys:
         assert "Buy birthday gift" in content
         assert "Call mom" not in content
         assert "Send email" not in content
+
+    def test_owner_shares_list_and_recipient_opens_it(self, client, db_session):
+        """Test sharing journey: Owner shares by email -> Recipient opens it from Shared with me."""
+        owner = User(email="owner@example.com", password="ownerpass")
+        partner = User(email="partner@example.com", password="partnerpass")
+        db_session.add_all([owner, partner])
+        db_session.commit()
+        groceries = TodoList(user_id=owner.id, name="Groceries", position=0)
+        db_session.add(groceries)
+        db_session.commit()
+        db_session.add_all(
+            [
+                Todo(list_id=groceries.id, title="Milk", position=0),
+                Todo(list_id=groceries.id, title="Bread", position=1),
+            ]
+        )
+        db_session.commit()
+
+        # Owner shares Groceries with the partner
+        client.cookies.set("session_id", create_session(owner.id))
+        response = client.post(
+            f"/api/lists/{groceries.id}/shares", data={"email": "partner@example.com"}
+        )
+        assert response.status_code == 200
+        assert b"partner@example.com" in response.content
+
+        # Partner loads the app and finds Groceries under Shared with me
+        client.cookies.set("session_id", create_session(partner.id))
+        response = client.get("/app")
+        assert response.status_code == 200
+        page = response.content.decode()
+        section = page[page.index('id="shared-lists"') :]
+        assert "Shared with me" in section
+        assert "Groceries" in section
+        assert "owner@example.com" in section
+
+        # Partner opens the entry: read-only, with both Tasks
+        entry_url = re.search(
+            rf'id="shared-list-{groceries.id}"[^>]*hx-get="([^"]+)"', section
+        ).group(1)
+        response = client.get(entry_url)
+        assert response.status_code == 200
+        assert b"Milk" in response.content
+        assert b"Bread" in response.content
+        assert b"quick-add-form" not in response.content

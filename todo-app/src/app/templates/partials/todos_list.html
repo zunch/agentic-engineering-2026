@@ -7,8 +7,10 @@
     <sl-icon name="inbox" class="empty-icon"></sl-icon>
     {% if search_query %}
     <p>No todos match "{{ search_query }}"</p>
-    {% else %}
+    {% elif can_edit %}
     <p>No todos yet. Add your first task above!</p>
+    {% else %}
+    <p>No todos yet.</p>
     {% endif %}
 </div>
 {% endif %}

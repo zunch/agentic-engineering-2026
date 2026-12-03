@@ -31,11 +31,11 @@ No formatter, linter or type checker is configured.
 ## Testing
 <!-- Keep `{file}` and `{test}` literal in the run-one-test row – the executor
      substitutes them to execute a single proof target. -->
-Pytest config lives in `pyproject.toml` (`pythonpath = src`, `testpaths = tests`). The whole suite finishes in under a second (63 passed in 0.55–0.61s, measured 2026-12-02 in bash and PowerShell), so the fast tier is the whole suite, fail-fast. To narrow it to one file, use `uv run pytest -q -x tests/<file>.py`.
+Pytest config lives in `pyproject.toml` (`pythonpath = src`, `testpaths = tests`). The whole suite finishes in about two seconds (130 passed in 1.67s, measured 2026-12-03 in PowerShell), so the fast tier is the whole suite, fail-fast. To narrow it to one file, use `uv run pytest -q -x tests/<file>.py`.
 
 | Tier | Command | Description |
 |------|---------|-------------|
-| fast | `uv run pytest -q -x` | Fail-fast run of the whole suite (under a second) |
+| fast | `uv run pytest -q -x` | Fail-fast run of the whole suite (about two seconds) |
 | full | `uv run pytest -q` | End of run on the integrated tree – the whole suite |
 | run one test | `uv run pytest {file}::{test}` | One test, by file and name, e.g. `uv run pytest tests/test_utils.py::TestDueDates::test_yesterday_is_overdue` |
 

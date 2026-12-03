@@ -34,18 +34,21 @@
                 </sl-button>
             </div>
 
-            <form id="sidebar-lists" class="sidebar-lists"
-                  hx-post="/api/lists/reorder"
-                  hx-trigger="end"
-                  hx-swap="innerHTML">
-                {% for list in lists %}
-                {% include "partials/todo_list_item.html" %}
-                {% else %}
-                <div class="empty-sidebar">
-                    <p>No lists yet. Create your first list!</p>
-                </div>
-                {% endfor %}
-            </form>
+            <div class="sidebar-scroll">
+                <form id="sidebar-lists" class="sidebar-lists"
+                      hx-post="/api/lists/reorder"
+                      hx-trigger="end"
+                      hx-swap="innerHTML">
+                    {% for list in lists %}
+                    {% include "partials/todo_list_item.html" %}
+                    {% else %}
+                    <div class="empty-sidebar">
+                        <p>No lists yet. Create your first list!</p>
+                    </div>
+                    {% endfor %}
+                </form>
+                {% include "partials/shared_lists.html" %}
+            </div>
         </aside>
 
         <!-- Main area -->
@@ -116,6 +119,28 @@
             <sl-button type="submit" variant="primary">Save Changes</sl-button>
         </div>
     </form>
+</sl-dialog>
+
+<!-- Share List Dialog: not closed by the afterRequest handler below, because a share notice
+     answers 200 and the dialog must stay open on the entered email -->
+<sl-dialog label="Share List" id="share-list-dialog">
+    <form id="share-list-form" class="share-form"
+          hx-target="#share-recipients"
+          hx-swap="innerHTML"
+          hx-on::after-request="if(event.detail.successful && !event.detail.xhr.responseText.includes('<sl-alert')) this.reset()">
+        <div class="form-group">
+            <label for="share-email">Email</label>
+            <sl-input id="share-email" name="email" type="email" placeholder="partner@example.com" required></sl-input>
+        </div>
+        <sl-button type="submit" variant="primary">Share</sl-button>
+    </form>
+
+    <!-- The Recipient list renders its own heading, so a share notice sits under the form -->
+    <div id="share-recipients"></div>
+
+    <div slot="footer" class="dialog-footer">
+        <sl-button variant="default" onclick="document.getElementById('share-list-dialog').hide()">Close</sl-button>
+    </div>
 </sl-dialog>
 
 <!-- Edit Todo Dialog -->

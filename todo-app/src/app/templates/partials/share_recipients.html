@@ -1,0 +1,21 @@
+{% if error %}
+{% include "partials/error.html" %}
+{% endif %}
+<h3 class="share-recipients-heading">Shared with</h3>
+<ul class="share-recipients" id="share-recipient-list">
+    {% for recipient in recipients %}
+    <li class="share-recipient" id="share-{{ recipient.id }}">
+        <span class="share-recipient-email">{{ recipient.email }}</span>
+        <sl-button size="small"
+                   variant="text"
+                   class="revoke-share-btn"
+                   hx-delete="/api/lists/{{ list_id }}/shares/{{ recipient.id }}"
+                   hx-target="#share-recipients"
+                   hx-swap="innerHTML">
+            Revoke
+        </sl-button>
+    </li>
+    {% else %}
+    <li class="share-recipients-empty">Not shared with anyone yet.</li>
+    {% endfor %}
+</ul>

@@ -1,15 +1,16 @@
 # Decisions
 > Status: Discovered – requires validation by team
 
-<!-- Reverse-engineered from the code. No ADRs exist (`docs/adrs/` absent), so every entry below is an
-     implicit decision inferred from the code, with evidence. Validate, then promote contested ones to ADRs. -->
+<!-- Current ADRs are settled decisions in `docs/adrs/`. Every other entry is an implicit decision reverse-engineered
+     from the code, with evidence. Validate, then promote contested ones to ADRs. -->
 
 ## Current ADRs
 
 | ID | Title | Status | Scope |
 |----|-------|--------|-------|
-
-None found: there is no `docs/adrs/` directory and no ADR-shaped file in the tree.
+| [ADR-001](adrs/ADR-001-share-storage-list-shares-table.md) | Store a Share as a `list_shares` join table | Accepted | List sharing data model |
+| [ADR-002](adrs/ADR-002-list-access-helpers.md) | Enforce List access through named helpers in one module | Accepted | Access checks in every List and Task route |
+| [ADR-003](adrs/ADR-003-refusals-answer-404.md) | A refused List or Task request answers 404 | Accepted | Refusal status codes (settles GAP-D08) |
 
 ## Superseded
 
@@ -18,6 +19,7 @@ None found: there is no `docs/adrs/` directory and no ADR-shaped file in the tre
 | Prior Decision | Superseded By | Notes |
 |----------------|---------------|-------|
 | Reorder lists and todos with up/down buttons (`README.md` Features) | Drag-and-drop reordering with SortableJS (`src/app/static/js/app.js`, `POST /api/lists/reorder`, `POST /api/todos/{id}/reorder`) | No up/down controls exist in the templates; the README line is stale or the requirement changed. Inferred, Medium confidence |
+| Authorization – per-user ownership checked in every route; no roles, no sharing (formerly under Still Current) | [ADR-002](adrs/ADR-002-list-access-helpers.md), with [ADR-001](adrs/ADR-001-share-storage-list-shares-table.md) and [ADR-003](adrs/ADR-003-refusals-answer-404.md) | View-only sharing lets Recipients read a List; changes stay Owner-only through `get_owned_list`, and a refused List or Task answers 404 |
 
 ## Still Current
 
@@ -31,7 +33,6 @@ None found: there is no `docs/adrs/` directory and no ADR-shaped file in the tre
 - **Cascades in the ORM, not the database**: Deletes cascade through `cascade="all, delete-orphan"`; the `ondelete="CASCADE"` clauses are not enforced because SQLite foreign keys are never enabled. Evidence: `src/app/database.py`, `tests/test_integration.py::test_delete_user_cascades_to_lists_and_todos`
 - **Authentication – own email and password, plain text**: Credentials stored and compared in plain text, deliberately, as an educational simplification. Evidence: `src/app/database.py` (comment "Plain text - educational only!"), `src/app/routes/auth.py`, `README.md` (Educational Notice)
 - **Sessions – in-memory dict with a cookie**: UUID4 session ids in a module-level dict, 1-hour fixed expiry, `httponly` `samesite=lax` cookie; lost on restart, single process only. Evidence: `src/app/core/deps.py`
-- **Authorization – per-user ownership checked in every route**: Lists filtered by `TodoList.user_id`; todos authorized through their parent list (`_verify_list_access`). No roles, no sharing. Evidence: `src/app/routes/todo_lists.py`, `src/app/routes/todos.py`
 - **Module boundaries**: `src/` layout with package `app`; one router per resource (`auth`, `pages`, `todo_lists`, `todos`) with URL split pages at `/` and `/app/...`, fragments under `/api/...`, auth posts under `/auth/...`; all ORM models and DB wiring in one file `database.py`; auth dependencies in `core/deps.py`; template helpers in `utils.py`; each router module builds its own `Jinja2Templates(directory="src/app/templates")` and registers the same four date globals (`pages`, `todo_lists`, `todos`; `auth` and `main` register none). Evidence: `src/app/`, `src/app/main.py` (`include_router`), `src/app/routes/*.py`, `README.md` (Project Structure)
 - **Validation in the route, not a schema layer**: Each handler takes `Form()` fields and checks them inline (trim, length, allowed values), returning the error fragment; the Pydantic models in `src/app/models/` are not imported by any route. Evidence: `src/app/routes/*.py`, `src/app/models/*.py` (imported only by `tests/test_models.py`)
 - **Dates as server-local calendar days**: Due dates are stored as naive midnight datetimes and compared with `date.today()` on the server; there is no per-user time zone. Evidence: `src/app/utils.py` (`_as_date`, `is_overdue`, `is_due_today`), `src/app/routes/todos.py` (`strptime(..., "%Y-%m-%d")`)

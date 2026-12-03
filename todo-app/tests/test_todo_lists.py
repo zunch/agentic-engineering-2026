@@ -50,6 +50,49 @@ class TestTodoLists:
         response = authenticated_client.get("/api/lists/nonexistent-id")
         assert response.status_code == 404
 
+    def test_list_color_must_be_hex(self, authenticated_client, test_list, db_session):
+        """Test a List Color that is not #RRGGBB is rejected on create and update."""
+        test_list.name = "Groceries"
+        test_list.color = "#10b981"
+        db_session.commit()
+        alert = b"Color must be a hex color like #3b82f6"
+
+        response = authenticated_client.post(
+            "/api/lists", data={"name": "Party", "color": "red;background:url(x)"}
+        )
+        assert response.status_code == 200
+        assert alert in response.content
+        assert db_session.query(TodoList).filter(TodoList.name == "Party").count() == 0
+
+        response = authenticated_client.post(
+            "/api/lists", data={"name": "Party", "color": "#00FF00\n"}
+        )
+        assert alert in response.content
+        assert db_session.query(TodoList).filter(TodoList.name == "Party").count() == 0
+
+        response = authenticated_client.put(
+            f"/api/lists/{test_list.id}", data={"name": "Groceries", "color": "#12345"}
+        )
+        assert response.status_code == 200
+        assert alert in response.content
+        db_session.refresh(test_list)
+        assert test_list.color == "#10b981"
+
+        response = authenticated_client.post(
+            "/api/lists", data={"name": "Party", "color": "#00FF00"}
+        )
+        assert response.status_code == 200
+        assert alert not in response.content
+        created = db_session.query(TodoList).filter(TodoList.name == "Party").one()
+        assert created.color == "#00FF00"
+
+        response = authenticated_client.put(
+            f"/api/lists/{test_list.id}", data={"name": "Groceries", "color": "#00FF00"}
+        )
+        assert response.status_code == 200
+        db_session.refresh(test_list)
+        assert test_list.color == "#00FF00"
+
     def test_update_list(self, authenticated_client, test_list, db_session):
         """Test updating a list."""
         response = authenticated_client.put(

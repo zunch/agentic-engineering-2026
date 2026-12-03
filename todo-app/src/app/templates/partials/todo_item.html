@@ -5,14 +5,20 @@
      data-todo-note="{{ (todo.note or '') | e }}"
      data-todo-due-date="{{ format_date_input(todo.due_date) }}"
      data-todo-priority="{{ todo.priority }}">
+    {% if can_edit %}
     <sl-icon name="grip-vertical" class="todo-drag-handle"></sl-icon>
+    {% endif %}
     <div class="todo-checkbox">
+        {% if can_edit %}
         <sl-checkbox
             {% if todo.is_completed %}checked{% endif %}
             hx-patch="/api/todos/{{ todo.id }}/toggle"
             hx-target="#todo-{{ todo.id }}"
             hx-swap="outerHTML">
         </sl-checkbox>
+        {% else %}
+        <sl-checkbox {% if todo.is_completed %}checked{% endif %} disabled></sl-checkbox>
+        {% endif %}
     </div>
 
     <div class="todo-content">
@@ -33,6 +39,7 @@
         </div>
     </div>
 
+    {% if can_edit %}
     <div class="todo-actions">
         <sl-icon-button name="pencil"
                         label="Edit todo"
@@ -45,4 +52,5 @@
                         onclick="confirmDeleteTodo('{{ todo.id }}', '{{ todo.title | e }}')">
         </sl-icon-button>
     </div>
+    {% endif %}
 </div>
